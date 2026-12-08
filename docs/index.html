@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>campuskit web - BITS deadline sync in your browser</title>
+<meta name="description" content="Sync Nalanda and StudyDeck deadlines to Google Calendar, search the AUGSD timetable and exam seating. No install, no terminal, no password. Unofficial student project.">
+<style>
+  :root{
+    --ink:#17202b; --muted:#5b6672; --line:#e4e7ec; --bg:#f7f8fa;
+    --card:#ffffff; --accent:#1a56db; --accent-soft:#eaf0fe; --ok:#067647; --warn:#b54708;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+  .wrap{max-width:760px;margin:0 auto;padding:24px 16px 64px}
+  header.hero{padding:28px 0 8px}
+  h1{font-size:28px;margin:0 0 6px}
+  h1 .tag{font-size:12px;vertical-align:middle;background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:3px 10px;margin-left:8px;font-weight:600}
+  .sub{color:var(--muted);margin:0 0 4px}
+  .tiny{font-size:12.5px;color:var(--muted)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;margin:16px 0}
+  .card h2{font-size:19px;margin:0 0 4px}
+  .card h2 .n{display:inline-block;width:26px;height:26px;line-height:26px;text-align:center;border-radius:8px;background:var(--accent);color:#fff;font-size:14px;margin-right:8px}
+  .card .why{color:var(--muted);margin:0 0 12px;font-size:14px}
+  ol.steps{margin:0 0 12px;padding-left:20px}
+  ol.steps li{margin:6px 0}
+  a{color:var(--accent)}
+  .btn{display:inline-block;background:var(--accent);color:#fff !important;text-decoration:none;border-radius:10px;padding:10px 16px;font-weight:600;border:0;cursor:pointer;font-size:15px}
+  .btn.secondary{background:#eef1f5;color:var(--ink) !important}
+  .btn.big{font-size:17px;padding:13px 22px}
+  .bm{display:inline-block;background:#2b3442;color:#fff !important;text-decoration:none;border-radius:10px;padding:9px 14px;font-weight:600;cursor:grab;border:1px dashed #9aa4b2}
+  .panel{border-radius:10px;padding:12px 14px;margin:12px 0;font-size:14.5px}
+  .panel.ok{background:#ecfdf3;border:1px solid #a6f4c5;color:var(--ok)}
+  .panel.info{background:var(--accent-soft);border:1px solid #c7d7fd}
+  .panel.warn{background:#fffaeb;border:1px solid #fedf89;color:var(--warn)}
+  .hidden{display:none}
+  code,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px}
+  .feedbox{word-break:break-all;background:#f2f4f7;border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:8px 0;font-size:12px}
+  input[type=text]{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-size:15px;margin:4px 0 10px}
+  .drop{border:2px dashed #b6bfcc;border-radius:12px;padding:26px 16px;text-align:center;color:var(--muted);margin:8px 0 14px;background:#fbfcfe}
+  .drop.over{border-color:var(--accent);background:var(--accent-soft)}
+  .result{background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:10px;font-size:13.5px;max-height:320px;overflow:auto;white-space:pre-wrap}
+  details{margin:10px 0}
+  summary{cursor:pointer;font-weight:600;color:var(--muted)}
+  hr{border:0;border-top:1px solid var(--line);margin:26px 0}
+  .foot{color:var(--muted);font-size:13px;text-align:center;margin-top:30px}
+  kbd{background:#eef1f5;border:1px solid #d3d9e0;border-bottom-width:2px;border-radius:6px;padding:1px 6px;font-size:13px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <h1>campuskit web <span class="tag">v0.4.0</span></h1>
+  <p class="sub">BITS Pilani deadline sync that runs entirely in your browser. No install, no terminal, no Claude Code, and it never asks for your BITS password.</p>
+  <p class="tiny">Unofficial, student-made project. Not affiliated with or endorsed by BITS Pilani. Use at your own risk.</p>
+</header>
+
+<div class="panel info">
+  <b>How this works, honestly:</b> a web page is not allowed to read Nalanda, StudyDeck or AUGSD on its own, because browsers block pages from reading other sites. So this page uses two tiny <b>bookmarklets</b> (bookmarks that run a small script) as the bridge: you click one while you are on Nalanda or StudyDeck, already signed in, and it hands the result back here. Everything is processed on your own machine.
+</div>
+
+<!-- ============ NALANDA ============ -->
+<section class="card" id="nalanda">
+  <h2><span class="n">1</span>Nalanda deadlines to Google Calendar</h2>
+  <p class="why">One-time setup, then Google keeps your calendar synced with Nalanda on its own. This is the good stuff.</p>
+  <ol class="steps">
+    <li><a href="https://nalanda.bits-pilani.ac.in/login/index.php" target="_blank" rel="noopener">Sign in to Nalanda</a> with your BITS Google account.</li>
+    <li>Drag this button to your bookmarks bar:
+      <div style="margin:8px 0"><a class="bm" id="bmNalanda" href="#">campuskit: Nalanda sync</a></div>
+      <span class="tiny">No bookmarks bar? Press <kbd>Ctrl</kbd>/<kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>B</kbd> to show it. On a phone, see the note at the bottom.</span>
+    </li>
+    <li>Click the bookmark. It opens Nalanda's calendar export page, picks "all events, recent and next 60 days" and asks Nalanda for your calendar URL. If a page asks you to do something (sign in, or nothing happened), just click the bookmark again until it brings you back here with your feed. Usually 2 to 3 clicks.</li>
+    <li>When you land back here, press the blue button below. Done forever.</li>
+  </ol>
+
+  <div id="nalandaResult" class="hidden">
+    <div class="panel ok"><b>Your Nalanda calendar feed is ready.</b> It stays private to you, so do not share the link.</div>
+    <a class="btn big" id="subscribeBtn" href="#" target="_blank" rel="noopener">Add to Google Calendar</a>
+    <details>
+      <summary>The button did not work?</summary>
+      <p>In Google Calendar on a laptop: left sidebar, <b>Other calendars +</b> then <b>From URL</b>, and paste this:</p>
+      <div class="feedbox" id="feedShow"></div>
+      <button class="btn secondary" id="copyFeed">Copy feed URL</button>
+    </details>
+  </div>
+
+  <details>
+    <summary>Already have your Nalanda calendar URL? Paste it here.</summary>
+    <input type="text" id="feedPaste" placeholder="https://nalanda.bits-pilani.ac.in/calendar/export_execute.php?...">
+    <button class="btn secondary" id="feedUse">Use this URL</button>
+  </details>
+</section>
+
+<!-- ============ STUDYDECK ============ -->
+<section class="card" id="studydeck">
+  <h2><span class="n">2</span>StudyDeck evals to your calendar</h2>
+  <p class="why">Pulls your upcoming evals (compres, midsems, quizzes, assignments) from StudyDeck and gives you a calendar file. StudyDeck has no live feed, so re-run this every week or two to stay current.</p>
+  <ol class="steps">
+    <li><a href="https://studydeck.bits-sutechteam.org/" target="_blank" rel="noopener">Sign in to StudyDeck</a> with your BITS Google account.</li>
+    <li>Drag this button to your bookmarks bar:
+      <div style="margin:8px 0"><a class="bm" id="bmStudydeck" href="#">campuskit: StudyDeck evals</a></div>
+    </li>
+    <li>While on any StudyDeck page, click the bookmark. It reads your own signed-in session, fetches your evals, and brings you back here. This page then downloads a file called <span class="mono">studydeck-evals.ics</span>.</li>
+    <li>To avoid duplicates on re-imports, use a separate calendar:
+      <a href="https://calendar.google.com/calendar/u/0/r/settings/createcalendar" target="_blank" rel="noopener">create a calendar</a> named <b>StudyDeck</b> once, then
+      <a href="https://calendar.google.com/calendar/u/0/r/settings/export" target="_blank" rel="noopener">import the .ics file</a> into it. Next month, delete and recreate that calendar, then import the fresh file.</li>
+  </ol>
+  <div id="sdResult" class="hidden"></div>
+</section>
+
+<!-- ============ AUGSD ============ -->
+<section class="card" id="augsd">
+  <h2><span class="n">3</span>AUGSD timetable and exam seating</h2>
+  <p class="why">The AUGSD site is public but does not let other pages read it, so: you download the PDF, this page reads it on your machine. Nothing is uploaded anywhere.</p>
+  <ol class="steps">
+    <li>Open the <a href="https://academic.bits-pilani.ac.in/Institute_Important_Documents.aspx" target="_blank" rel="noopener">AUGSD important documents page</a> and download the current <b>Time Table</b> PDF (or an exam seating arrangement PDF during exam season).</li>
+    <li>Drop the PDF here:</li>
+  </ol>
+  <div class="drop" id="dropZone">
+    Drop the AUGSD PDF here, or
+    <label style="color:var(--accent);cursor:pointer;text-decoration:underline">browse<input type="file" id="filePick" accept="application/pdf" style="display:none"></label>
+    <div class="tiny" id="pdfStatus" style="margin-top:6px"></div>
+  </div>
+  <div id="augsdTools" class="hidden">
+    <label><b>Find a course in the timetable</b> (for example CHEM F214)</label>
+    <input type="text" id="courseQ" placeholder="CHEM F214">
+    <button class="btn secondary" id="courseGo">Search timetable</button>
+    <div class="result hidden" id="courseOut"></div>
+    <hr>
+    <label><b>Find your exam seat</b> (drop a seating arrangement PDF, enter your BITS ID)</label>
+    <input type="text" id="sidQ" placeholder="2025A7PS0001P">
+    <button class="btn secondary" id="sidGo">Find my seat</button>
+    <div class="result hidden" id="sidOut"></div>
+  </div>
+</section>
+
+<!-- ============ LIMITS ============ -->
+<section class="card">
+  <h2>What this page cannot do</h2>
+  <ul>
+    <li><b>It cannot sign in to Nalanda or StudyDeck for you.</b> You sign in on those sites yourself, on Google's own login screens. This page never sees your password, and the bookmarklets only read the page you click them on.</li>
+    <li><b>StudyDeck is a snapshot, not a live sync.</b> Nalanda syncs forever through Google; StudyDeck needs a re-import when evals change.</li>
+    <li><b>Your Nalanda feed URL is a secret.</b> Anyone with it can read your Nalanda calendar. Keep it to yourself. If it leaks, regenerate it on Nalanda's export page (the old one dies).</li>
+    <li><b>No BITS mail scanning here.</b> The Claude Code version of campuskit proposes evals from your BITS mail; that needs more access than a plain web page should have.</li>
+  </ul>
+</section>
+
+<section class="card">
+  <h2>On a phone?</h2>
+  <p class="why" style="margin-bottom:8px">Bookmarklets are awkward on mobile browsers. The reliable path is a laptop. If you only have a phone: in Chrome, bookmark any page, edit the bookmark, replace its address with the bookmarklet code (use the copy buttons below), then run it by typing its name in the address bar while on Nalanda or StudyDeck.</p>
+  <button class="btn secondary" id="copyBm1">Copy Nalanda bookmarklet code</button>
+  <button class="btn secondary" id="copyBm2">Copy StudyDeck bookmarklet code</button>
+</section>
+
+<div class="foot">
+  <p>campuskit web · source and plugin version: <a href="https://github.com/RigvedBansal/campuskit">github.com/RigvedBansal/campuskit</a> · everything runs on your machine, no analytics, no tracking.</p>
+</div>
+
+</div>
+
+<script>
+"use strict";
+var CK_BASE = "https://rigvedbansal.github.io/campuskit/";
+
+/* ---------- bookmarklets (single line each) ---------- */
+var BM_NALANDA = "javascript:(function(){var CK='" + CK_BASE + "';if(location.hostname!=='nalanda.bits-pilani.ac.in'){location.href='https://nalanda.bits-pilani.ac.in/calendar/export.php';return;}var m=document.documentElement.innerHTML.match(/https:\\/\\/[^\\s\"'<>\\\\]+\\/calendar\\/export_execute\\.php[^\\s\"'<>\\\\]*/);if(m){window.open(CK+'#feed='+encodeURIComponent(m[0].replace(/&amp;/g,'&')),'_blank');return;}if(location.pathname.indexOf('/calendar/export.php')===-1){location.href='https://nalanda.bits-pilani.ac.in/calendar/export.php';return;}var r=document.querySelector('input[name=\"events[exportevents]\"][value=\"all\"]');if(r)r.checked=true;var pr=document.querySelector('input[name=\"period[timeperiod]\"][value=\"recentupcoming\"]');if(pr)pr.checked=true;var b=document.querySelector('input[name=\"generateurl\"]')||Array.prototype.find.call(document.querySelectorAll('input[type=submit],button'),function(x){return /calendar url/i.test(x.value||x.textContent||'');});if(b){b.click();}else{alert('campuskit: press the Get calendar URL button yourself, then click this bookmark again.');}})()";
+
+var BM_SD = "javascript:(async function(){var CK='" + CK_BASE + "';if(location.hostname!=='studydeck.bits-sutechteam.org'){location.href='https://studydeck.bits-sutechteam.org/';return;}function odb(){return new Promise(function(res,rej){var q=indexedDB.open('firebaseLocalStorageDb');q.onsuccess=function(){res(q.result)};q.onerror=function(){rej(q.error)};q.onblocked=function(){rej(new Error('blocked'))};});}var tok=null;try{var db=await odb();if(Array.prototype.indexOf.call(db.objectStoreNames,'firebaseLocalStorage')>=0){var rows=await new Promise(function(res,rej){var g=db.transaction('firebaseLocalStorage','readonly').objectStore('firebaseLocalStorage').getAll();g.onsuccess=function(){res(g.result)};g.onerror=function(){rej(g.error)};});for(var i=0;i<(rows||[]).length;i++){var v=rows[i];v=(v&&v.value!==undefined)?v.value:v;if(v&&v.stsTokenManager&&v.stsTokenManager.idToken){tok=v.stsTokenManager.idToken;break;}}}}catch(e){}if(!tok){alert('campuskit: no StudyDeck sign-in found in this browser. Sign in on StudyDeck, wait for the page to load, then click this bookmark again.');return;}try{var resp=await fetch('/back/user/upcoming_evals',{headers:{Authorization:'Bearer '+tok}});if(!resp.ok){throw new Error('HTTP '+resp.status);}var data=await resp.json();window.open(CK+'#sd='+encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(data))))),'_blank');}catch(e){alert('campuskit: could not read StudyDeck evals ('+e.message+'). Refresh StudyDeck so your sign-in renews, then click the bookmark again.');}})()";
+
+document.getElementById('bmNalanda').href = BM_NALANDA;
+document.getElementById('bmStudydeck').href = BM_SD;
+['bmNalanda','bmStudydeck'].forEach(function(id){
+  document.getElementById(id).addEventListener('click',function(e){
+    e.preventDefault();
+    alert('Do not click me here. Drag me up to your bookmarks bar, then click me while you are on the Nalanda or StudyDeck page.');
+  });
+});
+
+/* ---------- helpers ---------- */
+function $(id){return document.getElementById(id);}
+function copyText(t,btn){
+  var done=function(){var o=btn.textContent;btn.textContent='Copied';setTimeout(function(){btn.textContent=o;},1500);};
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done,function(){prompt('Copy this:',t);});}
+  else{prompt('Copy this:',t);}
+}
+$('copyBm1').addEventListener('click',function(){copyText(BM_NALANDA,this);});
+$('copyBm2').addEventListener('click',function(){copyText(BM_SD,this);});
+$('copyFeed').addEventListener('click',function(){copyText(this.dataset.feed||'',this);});
+
+/* ---------- Nalanda feed -> Google subscribe ---------- */
+function showFeed(url){
+  url=(url||'').trim();
+  if(!/^https:\/\/[^\s]+\/calendar\/export_execute\.php/.test(url)){
+    alert('That does not look like a Nalanda calendar URL. It should start with https://nalanda.bits-pilani.ac.in/calendar/export_execute.php');
+    return;
+  }
+  try{localStorage.setItem('ck_feed',url);}catch(e){}
+  $('subscribeBtn').href='https://calendar.google.com/calendar/r?cid='+encodeURIComponent(url);
+  $('feedShow').textContent=url;
+  $('copyFeed').dataset.feed=url;
+  $('nalandaResult').classList.remove('hidden');
+  $('nalandaResult').scrollIntoView({behavior:'smooth',block:'center'});
+}
+$('feedUse').addEventListener('click',function(){showFeed($('feedPaste').value);});
+
+/* ---------- StudyDeck evals -> ICS ---------- */
+function asList(p){
+  if(Array.isArray(p))return p;
+  if(p&&typeof p==='object'){
+    var keys=['results','data','events'];
+    for(var i=0;i<keys.length;i++){if(Array.isArray(p[keys[i]]))return p[keys[i]];}
+    return Object.keys(p).length?[p]:[];
+  }
+  return [];
+}
+function parseEvals(payload){
+  var out=[];
+  asList(payload).forEach(function(item){
+    if(!item||typeof item!=='object')return;
+    var course=item.course||{};
+    var code=course.course_id||item.course_id||'';
+    var kind=item.eval_type||'Eval';
+    if(!item.starttime)return;
+    var descParts=[];
+    if(course.name)descParts.push(course.name);
+    if(course.ic)descParts.push('IC: '+course.ic);
+    out.push({
+      uid:'studydeck-'+(item.static_id||(code+'-'+item.starttime))+'@campuskit',
+      summary:(code+' '+kind).trim()||'Eval',
+      start:String(item.starttime),
+      end:item.endtime?String(item.endtime):null,
+      allDay:!!item.all_day,
+      description:descParts.join(' | '),
+      location:item.room_no||''
+    });
+  });
+  return out;
+}
+function icsEscape(s){return String(s||'').replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\r?\n/g,'\\n');}
+function pad(n,l){n=String(n);while(n.length<l)n='0'+n;return n;}
+function icsDateFromIso(iso){
+  var m=String(iso).match(/^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})(?::(\d{2}))?/);
+  if(!m)return null;
+  if(/(Z|[+-]\d{2}:?\d{2})$/.test(iso)){
+    var d=new Date(iso);
+    if(isNaN(d))return null;
+    return d.getUTCFullYear()+pad(d.getUTCMonth()+1,2)+pad(d.getUTCDate(),2)+'T'+pad(d.getUTCHours(),2)+pad(d.getUTCMinutes(),2)+pad(d.getUTCSeconds(),2)+'Z';
+  }
+  return m[1]+m[2]+m[3]+'T'+m[4]+m[5]+(m[6]||'00');
+}
+function icsDayFromIso(iso){
+  var m=String(iso).match(/^(\d{4})-(\d{2})-(\d{2})/);
+  return m?m[1]+m[2]+m[3]:null;
+}
+function foldLine(line){
+  var out=[],s=line;
+  while(s.length>74){out.push(s.slice(0,74));s=' '+s.slice(74);}
+  out.push(s);
+  return out.join('\r\n');
+}
+function buildIcs(events,calName){
+  var lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//campuskit//web//EN','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:'+icsEscape(calName)];
+  var stamp=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');
+  events.forEach(function(ev){
+    lines.push('BEGIN:VEVENT');
+    lines.push('UID:'+icsEscape(ev.uid));
+    lines.push('DTSTAMP:'+stamp);
+    if(ev.allDay){
+      var d=icsDayFromIso(ev.start);
+      if(d)lines.push('DTSTART;VALUE=DATE:'+d);
+      var e=ev.end?icsDayFromIso(ev.end):null;
+      if(e&&e!==d)lines.push('DTEND;VALUE=DATE:'+e);
+    }else{
+      var s=icsDateFromIso(ev.start);
+      if(s)lines.push('DTSTART:'+s);
+      var t=ev.end?icsDateFromIso(ev.end):null;
+      if(t)lines.push('DTEND:'+t);
+    }
+    lines.push('SUMMARY:'+icsEscape(ev.summary));
+    if(ev.description)lines.push('DESCRIPTION:'+icsEscape(ev.description));
+    if(ev.location)lines.push('LOCATION:'+icsEscape(ev.location));
+    lines.push('END:VEVENT');
+  });
+  lines.push('END:VCALENDAR');
+  return lines.map(foldLine).join('\r\n')+'\r\n';
+}
+function download(name,text,mime){
+  var blob=new Blob([text],{type:mime||'text/calendar;charset=utf-8'});
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download=name;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},2000);
+}
+function handleSdJson(data){
+  var events=parseEvals(data);
+  var box=$('sdResult');
+  box.classList.remove('hidden');
+  if(!events.length){
+    box.innerHTML='<div class="panel warn"><b>StudyDeck answered, but listed no upcoming evals.</b> Either there is nothing scheduled, or the site changed its format. Tell the maintainer through the GitHub repo.</div>';
+    return;
+  }
+  var ics=buildIcs(events,'StudyDeck evals');
+  download('studydeck-evals.ics',ics);
+  var names=events.slice(0,6).map(function(e){return e.summary;}).join(', ');
+  box.innerHTML='<div class="panel ok"><b>Got '+events.length+' eval'+(events.length===1?'':'s')+' from StudyDeck</b> ('+icsEscape(names)+(events.length>6?', ...':'')+'). The file <span class="mono">studydeck-evals.ics</span> just downloaded. Import it into Google Calendar: <a href="https://calendar.google.com/calendar/u/0/r/settings/export" target="_blank" rel="noopener">import page</a>, choose your StudyDeck calendar.</div>';
+}
+
+/* ---------- hash handoff from bookmarklets ---------- */
+function handleHash(){
+  var h=location.hash||'';
+  if(h.indexOf('#feed=')===0){
+    showFeed(decodeURIComponent(h.slice(6)));
+    history.replaceState(null,'',location.pathname);
+  }else if(h.indexOf('#sd=')===0){
+    try{
+      var json=decodeURIComponent(escape(atob(decodeURIComponent(h.slice(4)))));
+      handleSdJson(JSON.parse(json));
+    }catch(e){
+      var box=$('sdResult');
+      box.classList.remove('hidden');
+      box.innerHTML='<div class="panel warn"><b>Could not read the StudyDeck data that came back.</b> Try the bookmark again from the StudyDeck page.</div>';
+    }
+    history.replaceState(null,'',location.pathname);
+  }
+}
+window.addEventListener('hashchange',handleHash);
+handleHash();
+try{
+  var saved=localStorage.getItem('ck_feed');
+  if(saved&&!location.hash)showFeed(saved);
+}catch(e){}
+
+/* ---------- AUGSD PDF search (pdf.js, loaded lazily) ---------- */
+var pdfjsReady=null;
+function loadPdfJs(){
+  if(pdfjsReady)return pdfjsReady;
+  pdfjsReady=new Promise(function(res,rej){
+    var s=document.createElement('script');
+    s.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+    s.onload=function(){
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      res();
+    };
+    s.onerror=function(){rej(new Error('could not load the PDF reader (cdnjs). Check your connection and retry.'));};
+    document.head.appendChild(s);
+  });
+  return pdfjsReady;
+}
+var pdfLines=[];
+async function readPdf(file){
+  $('pdfStatus').textContent='Loading PDF reader...';
+  await loadPdfJs();
+  $('pdfStatus').textContent='Reading '+file.name+' ...';
+  var buf=await file.arrayBuffer();
+  var pdf=await window.pdfjsLib.getDocument({data:buf}).promise;
+  var lines=[];
+  for(var p=1;p<=pdf.numPages;p++){
+    var page=await pdf.getPage(p);
+    var tc=await page.getTextContent();
+    var rows={};
+    tc.items.forEach(function(it){
+      if(!it.str||!it.str.trim())return;
+      var y=Math.round(it.transform[5]);
+      var key=null;
+      for(var k in rows){if(Math.abs(k-y)<=2){key=k;break;}}
+      if(key===null){key=y;rows[key]=[];}
+      rows[key].push({x:it.transform[4],s:it.str});
+    });
+    Object.keys(rows).map(Number).sort(function(a,b){return b-a;}).forEach(function(y){
+      var line=rows[y].sort(function(a,b){return a.x-b.x;}).map(function(o){return o.s;}).join(' ').replace(/\s+/g,' ').trim();
+      if(line)lines.push(line);
+    });
+  }
+  return lines;
+}
+function handlePdf(file){
+  if(!file)return;
+  readPdf(file).then(function(lines){
+    pdfLines=lines;
+    $('pdfStatus').textContent=file.name+': '+lines.length+' lines read. Search away.';
+    $('augsdTools').classList.remove('hidden');
+  }).catch(function(e){
+    $('pdfStatus').textContent='Could not read that PDF: '+e.message;
+  });
+}
+var dz=$('dropZone');
+['dragover','dragenter'].forEach(function(ev){dz.addEventListener(ev,function(e){e.preventDefault();dz.classList.add('over');});});
+['dragleave','drop'].forEach(function(ev){dz.addEventListener(ev,function(e){e.preventDefault();dz.classList.remove('over');});});
+dz.addEventListener('drop',function(e){
+  var f=e.dataTransfer.files&&e.dataTransfer.files[0];
+  handlePdf(f);
+});
+$('filePick').addEventListener('change',function(){handlePdf(this.files&&this.files[0]);});
+
+$('courseGo').addEventListener('click',function(){
+  var q=$('courseQ').value.trim().toUpperCase().replace(/\s+/g,' ');
+  var out=$('courseOut');
+  if(!q){out.classList.add('hidden');return;}
+  var hits=pdfLines.filter(function(l){return l.toUpperCase().indexOf(q)!==-1;});
+  out.classList.remove('hidden');
+  out.textContent=hits.length?hits.join('\n'):'No lines mention "'+q+'". Check the code (format like CHEM F214) or drop the actual timetable PDF.';
+});
+var ID_RE=/\b20\d{2}[A-Z0-9]{2,4}(?:PS|AD|AA|A[0-9]|B[0-9])\d{3,4}[A-Z]\b/;
+$('sidQ').value=(function(){try{return localStorage.getItem('ck_sid')||'';}catch(e){return '';}})();
+$('sidGo').addEventListener('click',function(){
+  var sid=$('sidQ').value.replace(/\s+/g,'').toUpperCase();
+  var out=$('sidOut');
+  out.classList.remove('hidden');
+  if(!ID_RE.test(sid)){out.textContent='That does not look like a BITS ID (example: 2025A7PS0001P).';return;}
+  try{localStorage.setItem('ck_sid',sid);}catch(e){}
+  var hits=[];
+  for(var i=0;i<pdfLines.length;i++){
+    if(pdfLines[i].toUpperCase().indexOf(sid)!==-1){
+      hits.push(pdfLines[i]);
+      if(i+1<pdfLines.length&&pdfLines[i+1]&&!ID_RE.test(pdfLines[i+1].toUpperCase()))hits.push(pdfLines[i+1]);
+    }
+  }
+  out.textContent=hits.length?hits.join('\n'):'Your ID is not in this PDF. Is it a seating arrangement PDF for your exam?';
+});
+</script>
+<noscript><p style="text-align:center;padding:20px">campuskit web needs JavaScript. It all runs on your own machine.</p></noscript>
+</body>
+</html>

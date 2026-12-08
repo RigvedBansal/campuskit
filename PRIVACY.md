@@ -21,3 +21,21 @@ campuskit has **no server**. There is nothing to breach but your own machine.
 
 To remove everything: uninstall the plugins, then delete
 `~/.config/campuskit/` and `~/.local/share/campuskit/`.
+
+## campuskit web (the browser version)
+
+The web version at https://rigvedbansal.github.io/campuskit/ also has no
+server. Everything runs in your browser.
+
+- Your Nalanda feed URL and BITS ID live only in your browser's local
+  storage on your device.
+- The bookmarklets read only the page you click them on (Nalanda or
+  StudyDeck, while you are signed in) and hand the result to the
+  campuskit tab. They send nothing anywhere else.
+- If you press "Add to Google Calendar", Google fetches your Nalanda
+  feed on its own schedule to keep the calendar synced. That is the one
+  place your feed URL goes, and only because you chose it.
+- AUGSD PDFs you drop on the page are read on your machine and never
+  uploaded.
+- To remove everything: clear the site's data in your browser and delete
+  the two bookmarks.

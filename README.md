@@ -11,7 +11,21 @@ approved by BITS Pilani, its administration, or any department.** Use at your
 own risk and follow institute rules. See [PRIVACY.md](PRIVACY.md) and
 [SECURITY.md](SECURITY.md).
 
-## Get started in 3 minutes
+## No install: campuskit web
+
+**https://rigvedbansal.github.io/campuskit/** runs entirely in your
+browser - nothing to install, no terminal, no Claude Code, and it never
+asks for your BITS password. Nalanda deadlines auto-sync into Google
+Calendar (one bookmark click while you are signed in to Nalanda),
+StudyDeck evals import as a calendar file, and AUGSD timetable/seating
+PDFs are searched on your own machine.
+
+Honest limits: browsers do not let a page read Nalanda, StudyDeck or
+AUGSD across sites on its own, so the page uses two small bookmarklets
+as the bridge - you click one while on the site, already signed in.
+BITS mail eval scanning stays in the Claude Code version below.
+
+## Get started in 3 minutes (Claude Code plugins)
 
 You need [Claude Code](https://code.claude.com/docs/en/setup) and Python 3.9+
 (check with `python3 --version` - anything 3.9 or newer works).
@@ -86,6 +100,7 @@ Docs: [docs/setup-nalanda.md](docs/setup-nalanda.md),
 
 | Connector | Status |
 | --- | --- |
+| campuskit web | Browser-only version (`docs/`, GitHub Pages). Logic tested against the same StudyDeck/Nalanda fixtures as the plugin plus a simulated Moodle export page; the bookmarklets are not yet click-tested on the live sites |
 | First-run onboarding | Automatic: opens a browser window, you sign in once with your BITS Google account, it captures Nalanda + StudyDeck itself (manual paste fallback kept). Uses Playwright - setup installs it for you |
 | AUGSD timetable PDF | Live-tested: real PDF downloaded and parsed (December 2026) |
 | AUGSD exam seating | Connector ready (PDF + your BITS ID in, room/seat out); seating PDFs are only published in exam season, so tested on fixtures |
