@@ -1,10 +1,16 @@
 {
   "name": "bits-study",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Study guides and slide decks from your own course slides and PYQs for BITS Pilani students.",
   "author": {
     "name": "Rigved Bansal"
   },
   "license": "MIT",
-  "keywords": ["bits-pilani", "study", "pyq", "slides", "exam-prep"]
+  "keywords": [
+    "bits-pilani",
+    "study",
+    "pyq",
+    "slides",
+    "exam-prep"
+  ]
 }

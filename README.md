@@ -11,6 +11,29 @@ approved by BITS Pilani, its administration, or any department.** Use at your
 own risk and follow institute rules. See [PRIVACY.md](PRIVACY.md) and
 [SECURITY.md](SECURITY.md).
 
+## Get started in 2 minutes
+
+You need [Claude Code](https://code.claude.com/docs/en/setup) and Python 3.9+
+(check with `python3 --version` - anything 3.9 or newer works).
+
+Open Claude Code and paste these three lines, one at a time:
+
+```text
+/plugin marketplace add RigvedBansal/campuskit
+/plugin install bits-core@campuskit
+/plugin install bits-study@campuskit
+```
+
+Then type `/bits-core:setup` and answer its questions. It asks one thing at a
+time, takes about 3 minutes, and never asks for your BITS password.
+
+After that just ask things: "what do I have tomorrow", "when is my next
+compre", "get me PYQs for thermo", "check my BITS mail for evals".
+
+Something not working? Paste the error into Claude and it will fix it with
+you, or open an
+[issue](https://github.com/RigvedBansal/campuskit/issues).
+
 ## Plugins
 
 | Plugin | What it does |
@@ -18,17 +41,10 @@ own risk and follow institute rules. See [PRIVACY.md](PRIVACY.md) and
 | `bits-core` | Deadline sync (Nalanda iCal, StudyDeck API), mail evals -> calendar, AUGSD timetable + seating, library PYQs, daily rundown |
 | `bits-study` | Study guides and slide decks from your own slides/notes/PYQs |
 
-## Install
+## Install (details)
 
-```text
-/plugin marketplace add <owner>/campuskit
-/plugin install bits-core@campuskit
-/plugin install bits-study@campuskit
-```
-
-Then run `/bits-core:setup` once. Needs Python 3.9+ (scripts are standard
-library only). `bits-study` needs `pypdf` for PDF work:
-`pip install -r plugins/bits-study/scripts/requirements.txt`.
+The quick-start above covers it. `bits-study` also needs `pypdf` for PDF
+work: `pip install -r plugins/bits-study/scripts/requirements.txt`.
 
 ## Skills
 

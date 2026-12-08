@@ -32,7 +32,13 @@ def main() -> int:
             p.add_argument("--since", type=int, default=0)
     args = parser.parse_args()
 
-    html = Path(args.html).expanduser().read_text(encoding="utf-8", errors="replace")
+    html_path = Path(args.html).expanduser()
+    if not html_path.exists():
+        print(f"no such file: {html_path}", file=sys.stderr)
+        print("Open the course page on library.bits-pilani.ac.in while signed in, "
+              "save it (Ctrl+S, 'Webpage, HTML only'), and pass that file here.", file=sys.stderr)
+        return 1
+    html = html_path.read_text(encoding="utf-8", errors="replace")
     papers = library.parse_paper_links(html)
     if not papers:
         print("no paper links found - is this a saved course page from library.bits-pilani.ac.in?")

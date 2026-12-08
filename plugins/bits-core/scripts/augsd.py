@@ -18,6 +18,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from bitscore import augsd
 
 
+def _die(msg: str) -> int:
+    print(msg, file=sys.stderr)
+    return 1
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
@@ -33,13 +38,19 @@ def main() -> int:
     args = parser.parse_args()
 
     if args.command == "timetable":
-        html = augsd.fetch(augsd.DOCUMENTS_PAGE).decode("utf-8", "replace")
+        try:
+            html = augsd.fetch(augsd.DOCUMENTS_PAGE).decode("utf-8", "replace")
+        except Exception as exc:
+            return _die(f"could not reach the AUGSD site ({exc}). Check your internet and try again.")
         url = augsd.find_timetable_pdf(html)
         if not url:
             print("no timetable PDF found on the AUGSD documents page")
             return 1
         out = Path(args.out)
-        out.write_bytes(augsd.fetch(url))
+        try:
+            out.write_bytes(augsd.fetch(url))
+        except Exception as exc:
+            return _die(f"found the timetable link but the download failed ({exc}). Try again.")
         print(f"timetable PDF: {url}")
         print(f"saved to {out.resolve()}")
         if args.course:
@@ -51,13 +62,21 @@ def main() -> int:
 
     if args.command == "seating":
         if args.source.startswith("http"):
-            data = augsd.fetch(args.source)
+            try:
+                data = augsd.fetch(args.source)
+            except Exception as exc:
+                return _die(f"could not download the seating PDF ({exc}). Check the link and your internet.")
             tmp = Path("seating-download.pdf")
             tmp.write_bytes(data)
             path = tmp
         else:
             path = Path(args.source).expanduser()
-        rows = augsd.seating_lookup(augsd.pdf_text(path), args.student_id)
+            if not path.exists():
+                return _die(f"no such file: {path}. Save the seating PDF first, then pass its path.")
+        try:
+            rows = augsd.seating_lookup(augsd.pdf_text(path), args.student_id)
+        except ValueError as exc:
+            return _die(str(exc))
         if not rows:
             print(f"no rows found for {args.student_id}")
             return 1
