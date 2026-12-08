@@ -1,0 +1,21 @@
+{
+  "events": [
+    {
+      "id": 501,
+      "name": "Quiz 3 closes",
+      "timestart": 1797136200,
+      "course": {"id": 42, "fullname": "CHEM F213 Physical Chemistry II"},
+      "modulename": "quiz",
+      "url": "https://nalanda.example/mod/quiz/view.php?id=501"
+    },
+    {
+      "id": 502,
+      "name": "Tutorial sheet 5",
+      "timestart": 1797222600,
+      "course": {"id": 43, "fullname": "MATH F211 Mathematics III"},
+      "modulename": "assign",
+      "url": "https://nalanda.example/mod/assign/view.php?id=502"
+    }
+  ],
+  "isloggedin": true
+}

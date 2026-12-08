@@ -1,0 +1,10 @@
+{
+  "name": "bits-core",
+  "version": "0.1.0",
+  "description": "Nalanda deadline sync, calendar (.ics) export and a daily rundown for BITS Pilani students. Local and read-only.",
+  "author": {
+    "name": "Rigved Bansal"
+  },
+  "license": "MIT",
+  "keywords": ["bits-pilani", "nalanda", "calendar", "deadlines", "student"]
+}

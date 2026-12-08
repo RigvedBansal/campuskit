@@ -1,0 +1,27 @@
+{
+  "name": "campuskit",
+  "owner": {
+    "name": "Rigved Bansal"
+  },
+  "metadata": {
+    "description": "Claude Code plugins for BITS Pilani students: Nalanda deadlines, calendar export, daily rundown and study tools. Unofficial and student-made.",
+    "version": "0.1.0",
+    "pluginRoot": "./plugins"
+  },
+  "plugins": [
+    {
+      "name": "bits-core",
+      "source": "bits-core",
+      "description": "Nalanda deadline sync, calendar (.ics) export and a daily rundown. Local and read-only.",
+      "category": "productivity",
+      "tags": ["bits-pilani", "nalanda", "calendar", "deadlines"]
+    },
+    {
+      "name": "bits-study",
+      "source": "bits-study",
+      "description": "Study guides and slide decks from your own course slides and PYQs.",
+      "category": "education",
+      "tags": ["bits-pilani", "study", "pyq", "exam-prep"]
+    }
+  ]
+}

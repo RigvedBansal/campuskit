@@ -1,0 +1,21 @@
+[
+  {
+    "id": 7,
+    "name": "Module 1",
+    "modules": [
+      {
+        "id": 900,
+        "name": "Lecture slides",
+        "contents": [
+          {"type": "file", "filename": "lecture1.pdf", "fileurl": "https://nalanda.example/lecture1.pdf", "mimetype": "application/pdf"},
+          {"type": "file", "filename": "lecture2.pdf", "fileurl": "https://nalanda.example/lecture2.pdf", "mimetype": "application/pdf"}
+        ]
+      },
+      {
+        "id": 901,
+        "name": "Forum",
+        "contents": []
+      }
+    ]
+  }
+]

@@ -1,0 +1,36 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Nalanda Sample//Moodle Calendar//EN
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:101@nalanda.example
+DTSTAMP:20261201T000000Z
+DTSTART;TZID=Asia/Kolkata:20261208T093000
+DTEND;TZID=Asia/Kolkata:20261208T123000
+SUMMARY:CHEM F214 Comprehensive Exam
+DESCRIPTION:Closed book 20 marks + open book 60 marks.\nRoom 1231.
+CATEGORIES:exam\, midsem,compre,urgent
+LOCATION:Room 1231
+URL:https://nalanda.example/mod/assign/view.php?id=101
+END:VEVENT
+BEGIN:VEVENT
+UID:102@nalanda.example
+DTSTAMP:20261201T000000Z
+DTSTART:20261211T040000Z
+SUMMARY:HSS F223 Comprehensive Exam
+DESCRIPTION:Music elective compre.
+END:VEVENT
+BEGIN:VEVENT
+UID:103@nalanda.example
+DTSTAMP:20261201T000000Z
+DTSTART;VALUE=DATE:20261214
+SUMMARY:PHY F212 Comprehensive Exam (all day entry with a very long summ
+ ary line that has to be folded across two physical lines in the file)
+END:VEVENT
+BEGIN:VEVENT
+UID:104@nalanda.example
+DTSTAMP:20261201T000000Z
+DTSTART;TZID=Asia/Kolkata:20261209T235900
+SUMMARY:Assignment 4 submission
+END:VEVENT
+END:VCALENDAR

@@ -1,0 +1,25 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: structural validation
+        run: python3 scripts/validate.py
+      - name: bits-core tests
+        run: cd plugins/bits-core && python3 -m unittest discover -s tests
+      - name: bits-study tests
+        run: |
+          pip install -r plugins/bits-study/scripts/requirements.txt
+          cd plugins/bits-study && python3 -m unittest discover -s tests
+      # If the Claude CLI is available in CI, also run:
+      #   claude plugin validate ./plugins/bits-core
+      #   claude plugin validate ./plugins/bits-study
