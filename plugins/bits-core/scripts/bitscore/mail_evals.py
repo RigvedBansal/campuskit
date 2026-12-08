@@ -64,7 +64,7 @@ def to_event(item: dict) -> CalEvent:
         start=datetime.fromisoformat(item["start"]),
         end=datetime.fromisoformat(item["end"]) if item.get("end") else None,
         all_day=False,
-        description=item.get("note", "") + (f" | from mail: {item['source']}" if item.get("source") else ""),
+        description=" | ".join(x for x in (item.get("note", ""), f"from mail: {item['source']}" if item.get("source") else "") if x),
         location=item.get("room", "") or "",
     )
 

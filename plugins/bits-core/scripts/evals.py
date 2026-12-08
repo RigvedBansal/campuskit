@@ -42,10 +42,21 @@ def main() -> int:
 
     if args.command == "propose":
         raw = sys.stdin.read() if args.json_items == "-" else args.json_items
-        items = json.loads(raw)
+        try:
+            items = json.loads(raw)
+        except json.JSONDecodeError as exc:
+            print(f"could not parse JSON: {exc}", file=sys.stderr)
+            return 2
         if isinstance(items, dict):
             items = [items]
-        added = mail_evals.propose(pending_path, items)
+        if not isinstance(items, list):
+            print("expected a JSON array of proposals (or a single object)", file=sys.stderr)
+            return 2
+        try:
+            added = mail_evals.propose(pending_path, items)
+        except (ValueError, KeyError) as exc:
+            print(f"invalid proposal: {exc}", file=sys.stderr)
+            return 2
         print(f"{len(added)} proposal(s) added (pending approval):")
         for item in added:
             print(f"  {item['uid']}  {item['start']}  {item['course']} {item['eval_type']}  room {item.get('room','-')}")
