@@ -51,7 +51,7 @@
 <div class="wrap">
 
 <header class="hero">
-  <h1>campuskit web <span class="tag">v0.4.0</span></h1>
+  <h1>campuskit web <span class="tag">v0.5.0</span></h1>
   <p class="sub">BITS Pilani deadline sync that runs entirely in your browser. No install, no terminal, no Claude Code, and it never asks for your BITS password.</p>
   <p class="tiny">Unofficial, student-made project. Not affiliated with or endorsed by BITS Pilani. Use at your own risk.</p>
 </header>
@@ -135,6 +135,30 @@
   </div>
 </section>
 
+<!-- ============ ASK CLAUDE ============ -->
+<section class="card" id="claude">
+  <h2><span class="n">4</span>Ask your own Claude about it</h2>
+  <p class="why">Free Claude has no connection a web page can plug into, so this does the next best thing: it builds a ready-made prompt from what you loaded above and opens it in <b>your own claude.ai chat</b>, where you press send. It runs on your own Claude account and your own free limits. This page never talks to Claude itself and never sends anything: the data only leaves your browser when you press send in Claude.</p>
+  <label class="tiny" for="ckTask">What do you want?</label>
+  <select id="ckTask" style="width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;margin:4px 0 10px;font-size:15px">
+    <option value="plan">Plan my next two weeks around my evals</option>
+    <option value="prep">Make a study plan for one exam (name it below)</option>
+    <option value="tt">Help me read my timetable / seating lines</option>
+    <option value="free">My own question (write it below)</option>
+  </select>
+  <label class="tiny" for="ckExtra">Extra details (optional): exam name, your weak topics, free hours, a question, pasted deadlines from Nalanda</label>
+  <textarea id="ckExtra" rows="3" style="width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:15px;margin:4px 0 10px"></textarea>
+  <div class="tiny" id="ckHave" style="margin-bottom:8px"></div>
+  <details><summary>Preview the exact text that will go to Claude</summary><div class="result" id="ckPreview"></div></details>
+  <div style="margin-top:12px">
+    <a class="btn big" id="ckOpen" href="https://claude.ai/new" target="_blank" rel="noopener">Open in Claude</a>
+    <button class="btn secondary" id="ckCopy">Copy prompt</button>
+  </div>
+  <div class="panel info" style="margin-top:12px;font-size:13.5px">
+    <b>If Claude opens empty:</b> some phones and in-app browsers drop the prefilled text, or sign-in clears it. Press <b>Copy prompt</b>, open <a href="https://claude.ai/new" target="_blank" rel="noopener">claude.ai/new</a> and paste. Your Nalanda feed URL is never included in the prompt. Delete the chat in Claude afterwards if you do not want it kept.
+  </div>
+</section>
+
 <!-- ============ LIMITS ============ -->
 <section class="card">
   <h2>What this page cannot do</h2>
@@ -142,6 +166,7 @@
     <li><b>It cannot sign in to Nalanda or StudyDeck for you.</b> You sign in on those sites yourself, on Google's own login screens. This page never sees your password, and the bookmarklets only read the page you click them on.</li>
     <li><b>StudyDeck is a snapshot, not a live sync.</b> Nalanda syncs forever through Google; StudyDeck needs a re-import when evals change.</li>
     <li><b>Your Nalanda feed URL is a secret.</b> Anyone with it can read your Nalanda calendar. Keep it to yourself. If it leaks, regenerate it on Nalanda's export page (the old one dies).</li>
+    <li><b>Claude link is a hand-off, not a live connection.</b> Free Claude has no API a web page can use, so step 4 only prefills a chat in your own claude.ai. You press send, and Claude cannot read your Nalanda or StudyDeck by itself.</li>
     <li><b>No BITS mail scanning here.</b> The Claude Code version of campuskit proposes evals from your BITS mail; that needs more access than a plain web page should have.</li>
   </ul>
 </section>
@@ -302,6 +327,7 @@ function handleSdJson(data){
     box.innerHTML='<div class="panel warn"><b>StudyDeck answered, but listed no upcoming evals.</b> Either there is nothing scheduled, or the site changed its format. Tell the maintainer through the GitHub repo.</div>';
     return;
   }
+  ckEvents=events.slice(0,40);try{localStorage.setItem('ck_events',JSON.stringify(ckEvents));}catch(e){}
   var ics=buildIcs(events,'StudyDeck evals');
   download('studydeck-evals.ics',ics);
   var names=events.slice(0,6).map(function(e){return e.summary;}).join(', ');
@@ -420,6 +446,51 @@ $('sidGo').addEventListener('click',function(){
   }
   out.textContent=hits.length?hits.join('\n'):'Your ID is not in this PDF. Is it a seating arrangement PDF for your exam?';
 });
+
+/* ---------- Ask your own Claude (prefilled claude.ai/new link, user presses send) ---------- */
+var ckEvents=[];
+try{ckEvents=JSON.parse(localStorage.getItem('ck_events')||'[]');}catch(e){}
+var ckTT=[];
+function fmtEv(e){return '- '+e.summary+' | '+e.start+(e.end?' to '+e.end:'')+(e.location?' | room '+e.location:'')+(e.description?' | '+e.description:'');}
+function buildClaudePrompt(){
+  var task=$('ckTask').value,extra=$('ckExtra').value.trim(),p=[];
+  var today=new Date().toISOString().slice(0,10);
+  p.push('I am a BITS Pilani student. Today is '+today+'. Use only the data below plus what I write; if something is missing, ask me instead of guessing dates.');
+  if(task==='plan')p.push('Task: build a realistic day-by-day study plan for the next two weeks around my evals. Prioritise by date and weight, leave rest time, and flag clashes.');
+  else if(task==='prep')p.push('Task: make a focused study plan for the exam I name below: what to revise first, a day-by-day schedule up to the exam date, and a short checklist.');
+  else if(task==='tt')p.push('Task: help me read the timetable / seating lines below and tell me clearly when and where each thing is.');
+  else p.push('Task: answer my question below using the data.');
+  if(ckEvents.length)p.push('My upcoming evals (from StudyDeck):\n'+ckEvents.map(fmtEv).join('\n'));
+  if(ckTT.length)p.push('Timetable / seating lines from the AUGSD PDF:\n'+ckTT.join('\n'));
+  if(extra)p.push('My notes / question:\n'+extra);
+  return p.join('\n\n');
+}
+function refreshClaude(){
+  if(ckTT.length===0&&typeof pdfLines!=='undefined'&&$('courseOut')&&!$('courseOut').classList.contains('hidden')){
+    var t=$('courseOut').textContent.split('\n').filter(Boolean);
+    if(t.length&&t[0].indexOf('No lines')!==0)ckTT=t.slice(0,40);
+  }
+  var prompt=buildClaudePrompt();
+  $('ckPreview').textContent=prompt;
+  $('ckHave').textContent='Included: '+(ckEvents.length?ckEvents.length+' StudyDeck eval(s)':'no StudyDeck evals yet')+'; '+(ckTT.length?ckTT.length+' timetable line(s)':'no timetable lines (search a course in step 3 first if you want them)')+'.';
+  var url='https://claude.ai/new?q='+encodeURIComponent(prompt);
+  $('ckOpen').href=url.length<=7500?url:'https://claude.ai/new';
+  $('ckOpen').dataset.long=url.length<=7500?'':'1';
+  return prompt;
+}
+$('ckTask').addEventListener('change',refreshClaude);
+$('ckExtra').addEventListener('input',refreshClaude);
+$('ckCopy').addEventListener('click',function(){copyText(refreshClaude(),this);});
+$('ckOpen').addEventListener('click',function(){
+  var pr=refreshClaude();
+  if(this.dataset.long==='1'){
+    try{navigator.clipboard.writeText(pr);}catch(e){}
+    alert('Your prompt is too long for a link, so it was copied instead. Paste it into the Claude chat that opens.');
+  }
+});
+$('courseGo').addEventListener('click',function(){ckTT=[];setTimeout(refreshClaude,0);});
+$('sidGo').addEventListener('click',function(){setTimeout(function(){var t=$('sidOut').textContent.split('\n').filter(Boolean);ckTT=(t.length&&t[0].indexOf('Your ID')!==0&&t[0].indexOf('That does')!==0)?t:[];refreshClaude();},0);});
+refreshClaude();
 </script>
 <noscript><p style="text-align:center;padding:20px">campuskit web needs JavaScript. It all runs on your own machine.</p></noscript>
 </body>
