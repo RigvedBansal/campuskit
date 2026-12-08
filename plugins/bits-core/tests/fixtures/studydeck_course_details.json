@@ -1,0 +1,27 @@
+{
+  "static_id": "9ae5ca35-f651-41fb-94f3-784affd5dcb6",
+  "course_id": "CHEM F214",
+  "name": "Inorganic Chemistry I",
+  "units": 3,
+  "ic": "Prof Example One",
+  "evals": [
+    {
+      "date": "2026-10-07",
+      "room_no": null,
+      "static_id": "33333333-3333-4333-8333-333333333333",
+      "eval_type": "Midsem",
+      "starttime": "2026-10-07T09:00:00+05:30",
+      "endtime": "2026-10-07T10:30:00+05:30",
+      "all_day": false
+    },
+    {
+      "date": "2026-12-08",
+      "room_no": "1231",
+      "static_id": "a9c1079f-c24e-4de8-83e6-077a16374d24",
+      "eval_type": "Compre",
+      "starttime": "2026-12-08T09:30:00+05:30",
+      "endtime": "2026-12-08T12:30:00+05:30",
+      "all_day": false
+    }
+  ]
+}

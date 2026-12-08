@@ -31,6 +31,14 @@ DEFAULT_CONFIG = {
         "base_url": "https://nalanda.bits-pilani.ac.in",
         "token": "",
     },
+    # StudyDeck signs in with the student's BITS Google account (Firebase).
+    # refresh_token is captured once from the browser - see the setup skill.
+    # api_key is the site's public Firebase web key (visible to any visitor in
+    # the site's own JS; not a secret). Fill both to enable StudyDeck sync.
+    "studydeck": {
+        "api_key": "",
+        "refresh_token": "",
+    },
 }
 
 

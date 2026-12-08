@@ -20,7 +20,7 @@ from bitscore import config as cfg_mod
 from bitscore.db import Store
 from bitscore.icalparse import parse_ics
 from bitscore.icswrite import write_ics
-from bitscore import moodle
+from bitscore import moodle, studydeck
 
 
 def read_source(source: dict) -> str:
@@ -53,6 +53,27 @@ def main() -> int:
         events = parse_ics(text, tz_name=cfg["timezone"])
         total += store.upsert_events(events, source=name)
         print(f"[{name}] {len(events)} events")
+
+    sd = cfg.get("studydeck", {})
+    if sd.get("refresh_token") and sd.get("api_key"):
+        try:
+            token = studydeck.refresh_id_token(sd["api_key"], sd["refresh_token"])
+            evals = studydeck.parse_evals(studydeck.api_get("/back/user/upcoming_evals", token))
+            n = store.upsert_events(evals, source="studydeck")
+            print(f"[studydeck] {n} upcoming evals")
+            courses = studydeck.parse_courses(
+                studydeck.api_get("/back/courses/search?search=&show_all=true", token)
+            )
+            for course in courses[:15]:
+                if not course.get("static_id"):
+                    continue
+                try:
+                    details = studydeck.api_get(f"/back/courses/details/{course['static_id']}", token)
+                    total += store.upsert_events(studydeck.parse_course_details(details), source="studydeck")
+                except Exception as exc:
+                    print(f"[studydeck] course {course.get('course_id')} failed: {exc}")
+        except Exception as exc:
+            print(f"[studydeck] failed: {exc}")
 
     if args.with_moodle:
         token = cfg["moodle"].get("token", "")

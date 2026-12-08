@@ -1,0 +1,25 @@
+{
+  "static_id": "a9c1079f-c24e-4de8-83e6-077a16374d24",
+  "course": {
+    "static_id": "9ae5ca35-f651-41fb-94f3-784affd5dcb6",
+    "course_id": "CHEM F214",
+    "name": "Inorganic Chemistry I",
+    "units": 3,
+    "ic": "Prof Example One",
+    "is_added": true,
+    "type": "OPEL",
+    "nickname": ""
+  },
+  "suggested": false,
+  "day": "Tuesday",
+  "date": "2026-12-08",
+  "room_no": "1231",
+  "name": "Eval",
+  "eval_type": "Compre",
+  "starttime": "2026-12-08T09:30:00+05:30",
+  "endtime": "2026-12-08T12:30:00+05:30",
+  "syllabus": "",
+  "all_day": false,
+  "hide": false,
+  "note": ""
+}
