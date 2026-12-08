@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased
+
+- campuskit connector (`worker/`): a stateless MCP server on Cloudflare
+  Workers free tier. Friends add it as a custom connector in their own
+  Claude (free plan, web + phone) and ask for deadlines, timetable/exam
+  dates and PYQ links. Enrollment from the campuskit web page
+  ("Connect your Claude" card); personal links are AES-GCM-encrypted and
+  the server stores nothing. Includes a plain-text `/brief.txt` fallback
+  that needs no Claude at all.
+- `scripts/export_timetable_web.py`: exports the live AUGSD timetable PDF
+  to per-course files under `docs/data/tt/` for the web page and the
+  connector's timetable tool.
+
 ## 0.1.0 (2026-12-10)
 
 First public beta.

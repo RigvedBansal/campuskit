@@ -57,7 +57,7 @@
 </header>
 
 <div class="panel info">
-  <b>How this works, honestly:</b> a web page is not allowed to read Nalanda, StudyDeck or AUGSD on its own, because browsers block pages from reading other sites. So this page uses two tiny <b>bookmarklets</b> (bookmarks that run a small script) as the bridge: you click one while you are on Nalanda or StudyDeck, already signed in, and it hands the result back here. Everything is processed on your own machine.
+  <b>How this works, honestly:</b> a web page is not allowed to read Nalanda, StudyDeck or AUGSD on its own, because browsers block pages from reading other sites. So this page uses two tiny <b>bookmarklets</b> (bookmarks that run a small script) as the bridge: you click one while you are on Nalanda or StudyDeck, already signed in, and it hands the result back here. Everything is processed on your own machine - except the optional Claude connector in step 2, which uses a small server that stores nothing (details in that card and in PRIVACY.md).
 </div>
 
 <!-- ============ NALANDA ============ -->
@@ -92,9 +92,32 @@
   </details>
 </section>
 
+<!-- ============ CLAUDE CONNECTOR ============ -->
+<section class="card" id="claude-connector">
+  <h2><span class="n">2</span>Connect your Claude (live deadlines, free plan)</h2>
+  <p class="why">Add campuskit to your own Claude as a <b>custom connector</b> - works on the free plan, on web and the phone app. After a one-time setup, just ask Claude things like <i>"what's due this week"</i> or <i>"when's my CHEM F213 compre"</i> and it pulls fresh data from your Nalanda feed each time.</p>
+  <ol class="steps">
+    <li>Finish step 1 above first (or paste your Nalanda calendar URL there) - the connector is built from it.</li>
+    <li>Optional: your BITS ID, so Claude can find your exam room and seat during exam season:
+      <input type="text" id="cxBitsId" placeholder="2025A7PS0001P (optional)">
+    </li>
+    <li><button class="btn big" id="cxGo">Make my connector link</button></li>
+    <li>In Claude (web or phone app): <b>Customize &rarr; Connectors &rarr; Add custom connector</b>, paste your link, choose <b>No sign-in</b>. Then ask away.</li>
+  </ol>
+  <div id="cxOut" class="hidden">
+    <div class="panel ok"><b>Your personal connector link is ready.</b> It is a credential - keep it to yourself.</div>
+    <div class="feedbox" id="cxLink"></div>
+    <button class="btn secondary" id="cxCopy">Copy connector link</button>
+    <p class="tiny" style="margin-top:10px">Try asking Claude: <i>"what's due this week"</i>, <i>"when's my next compre"</i>, <i>"PYQs for MATH F211"</i>.</p>
+  </div>
+  <div class="panel warn" style="margin-top:12px;font-size:13.5px">
+    <b>Honest limits:</b> Claude only answers when you ask - it never reminds you of anything on its own (the Google Calendar sync in step 1 is the automatic part). The connector uses your one free custom-connector slot. Your Nalanda calendar link travels encrypted inside your personal link; a small campuskit server on Cloudflare decrypts it to read your feed when Claude asks, and <b>stores nothing</b>. If that is not for you, the other steps on this page run entirely in your browser.
+  </div>
+</section>
+
 <!-- ============ STUDYDECK ============ -->
 <section class="card" id="studydeck">
-  <h2><span class="n">2</span>StudyDeck evals to your calendar</h2>
+  <h2><span class="n">3</span>StudyDeck evals to your calendar</h2>
   <p class="why">Pulls your upcoming evals (compres, midsems, quizzes, assignments) from StudyDeck and gives you a calendar file. StudyDeck has no live feed, so re-run this every week or two to stay current.</p>
   <ol class="steps">
     <li><a href="https://studydeck.bits-sutechteam.org/" target="_blank" rel="noopener">Sign in to StudyDeck</a> with your BITS Google account.</li>
@@ -111,7 +134,7 @@
 
 <!-- ============ AUGSD ============ -->
 <section class="card" id="augsd">
-  <h2><span class="n">3</span>AUGSD timetable and exam seating</h2>
+  <h2><span class="n">4</span>AUGSD timetable and exam seating</h2>
   <p class="why">The AUGSD site is public but does not let other pages read it, so: you download the PDF, this page reads it on your machine. Nothing is uploaded anywhere.</p>
   <ol class="steps">
     <li>Open the <a href="https://academic.bits-pilani.ac.in/Institute_Important_Documents.aspx" target="_blank" rel="noopener">AUGSD important documents page</a> and download the current <b>Time Table</b> PDF (or an exam seating arrangement PDF during exam season).</li>
@@ -137,7 +160,7 @@
 
 <!-- ============ ASK CLAUDE ============ -->
 <section class="card" id="claude">
-  <h2><span class="n">4</span>Ask your own Claude about it</h2>
+  <h2><span class="n">5</span>Ask your own Claude about it</h2>
   <p class="why">Free Claude has no connection a web page can plug into, so this does the next best thing: it builds a ready-made prompt from what you loaded above and opens it in <b>your own claude.ai chat</b>, where you press send. It runs on your own Claude account and your own free limits. This page never talks to Claude itself and never sends anything: the data only leaves your browser when you press send in Claude.</p>
   <label class="tiny" for="ckTask">What do you want?</label>
   <select id="ckTask" style="width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;margin:4px 0 10px;font-size:15px">
@@ -166,7 +189,7 @@
     <li><b>It cannot sign in to Nalanda or StudyDeck for you.</b> You sign in on those sites yourself, on Google's own login screens. This page never sees your password, and the bookmarklets only read the page you click them on.</li>
     <li><b>StudyDeck is a snapshot, not a live sync.</b> Nalanda syncs forever through Google; StudyDeck needs a re-import when evals change.</li>
     <li><b>Your Nalanda feed URL is a secret.</b> Anyone with it can read your Nalanda calendar. Keep it to yourself. If it leaks, regenerate it on Nalanda's export page (the old one dies).</li>
-    <li><b>Claude link is a hand-off, not a live connection.</b> Free Claude has no API a web page can use, so step 4 only prefills a chat in your own claude.ai. You press send, and Claude cannot read your Nalanda or StudyDeck by itself.</li>
+    <li><b>Without the connector, Claude is a hand-off, not a live connection.</b> Step 5 only prefills a chat in your own claude.ai; you press send. The step 2 connector is the live one, but even there Claude only answers when you ask - it never messages you first, and free accounts get no reminders or scheduled tasks.</li>
     <li><b>No BITS mail scanning here.</b> The Claude Code version of campuskit proposes evals from your BITS mail; that needs more access than a plain web page should have.</li>
   </ul>
 </section>
@@ -187,6 +210,7 @@
 <script>
 "use strict";
 var CK_BASE = "https://rigvedbansal.github.io/campuskit/";
+var CK_API = "https://campuskit.rigvedkbansal.workers.dev"; /* campuskit connector worker */
 
 /* ---------- bookmarklets (single line each) ---------- */
 var BM_NALANDA = "javascript:(function(){var CK='" + CK_BASE + "';if(location.hostname!=='nalanda.bits-pilani.ac.in'){location.href='https://nalanda.bits-pilani.ac.in/calendar/export.php';return;}var m=document.documentElement.innerHTML.match(/https:\\/\\/[^\\s\"'<>\\\\]+\\/calendar\\/export_execute\\.php[^\\s\"'<>\\\\]*/);if(m){window.open(CK+'#feed='+encodeURIComponent(m[0].replace(/&amp;/g,'&')),'_blank');return;}if(location.pathname.indexOf('/calendar/export.php')===-1){location.href='https://nalanda.bits-pilani.ac.in/calendar/export.php';return;}var r=document.querySelector('input[name=\"events[exportevents]\"][value=\"all\"]');if(r)r.checked=true;var pr=document.querySelector('input[name=\"period[timeperiod]\"][value=\"recentupcoming\"]');if(pr)pr.checked=true;var b=document.querySelector('input[name=\"generateurl\"]')||Array.prototype.find.call(document.querySelectorAll('input[type=submit],button'),function(x){return /calendar url/i.test(x.value||x.textContent||'');});if(b){b.click();}else{alert('campuskit: press the Get calendar URL button yourself, then click this bookmark again.');}})()";
@@ -228,6 +252,44 @@ function showFeed(url){
   $('nalandaResult').scrollIntoView({behavior:'smooth',block:'center'});
 }
 $('feedUse').addEventListener('click',function(){showFeed($('feedPaste').value);});
+
+/* ---------- Claude connector enrollment ---------- */
+$('cxCopy').addEventListener('click',function(){copyText(this.dataset.link||'',this);});
+$('cxGo').addEventListener('click',function(){
+  var feed='';
+  try{feed=localStorage.getItem('ck_feed')||'';}catch(e){}
+  if(!feed){
+    alert('First get your Nalanda calendar feed in step 1 above (or paste your Nalanda calendar URL there). The connector is built from it.');
+    document.getElementById('nalanda').scrollIntoView({behavior:'smooth'});
+    return;
+  }
+  var bitsId=$('cxBitsId').value.replace(/\s+/g,'').toUpperCase();
+  if(bitsId && !/^20\d{2}[A-Z0-9]{7,11}$/.test(bitsId)){
+    alert('That does not look like a BITS ID (like 2025A7PS0001P). Fix it or leave it empty.');
+    return;
+  }
+  var btn=this;
+  btn.disabled=true;
+  var old=btn.textContent;
+  btn.textContent='Checking your feed with Nalanda...';
+  fetch(CK_API+'/enroll',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify(bitsId?{feedUrl:feed,bitsId:bitsId}:{feedUrl:feed})
+  }).then(function(r){return r.json().then(function(j){return {ok:r.ok,json:j};});})
+    .then(function(res){
+      btn.disabled=false;btn.textContent=old;
+      if(!res.ok){alert('Could not make your link: '+(res.json.error||'server error'));return;}
+      $('cxLink').textContent=res.json.connector_url;
+      $('cxCopy').dataset.link=res.json.connector_url;
+      $('cxOut').classList.remove('hidden');
+      $('cxOut').scrollIntoView({behavior:'smooth',block:'center'});
+    })
+    .catch(function(){
+      btn.disabled=false;btn.textContent=old;
+      alert('Could not reach the campuskit connector server. It may be down - try again in a bit. Everything else on this page still works without it.');
+    });
+});
 
 /* ---------- StudyDeck evals -> ICS ---------- */
 function asList(p){

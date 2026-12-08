@@ -1,0 +1,10 @@
+name = "campuskit"
+main = "src/index.js"
+compatibility_date = "2026-12-08"
+workers_dev = true
+
+# Never persist request logs: connector URLs carry personal tokens.
+[observability.logs]
+enabled = false
+
+# CK_KEY (base64 of 32 random bytes) is set with: wrangler secret put CK_KEY

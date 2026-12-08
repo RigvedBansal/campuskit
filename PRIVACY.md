@@ -1,6 +1,9 @@
 # Privacy
 
-campuskit has **no server**. There is nothing to breach but your own machine.
+campuskit is local-first: the plugins and the web page have **no server** and
+send nothing anywhere you did not choose. The one exception is the optional
+Claude connector, which uses a small stateless server - see its section
+below.
 
 - All data (config, deadlines database, `.ics` export) lives on your machine:
   `~/.config/campuskit/` and `~/.local/share/campuskit/`.
@@ -39,3 +42,32 @@ server. Everything runs in your browser.
   uploaded.
 - To remove everything: clear the site's data in your browser and delete
   the two bookmarks.
+
+## campuskit connector (the optional Claude connector)
+
+The "Connect your Claude" card is the one campuskit feature with a server:
+a small Cloudflare Worker (`worker/` in this repo) that lets your own Claude
+(free plan, web or phone) read your Nalanda deadlines when you ask.
+
+- **It stores nothing.** No database, no logs with your data (request logging
+  is disabled). Your Nalanda feed credentials travel AES-GCM-encrypted inside
+  your personal connector URL; the Worker decrypts them in memory, fetches
+  your feed, and forgets.
+- **Your connector URL is the credential.** Anyone holding it can read your
+  Nalanda calendar (nothing else - the feed is read-only). Do not share it.
+  If it leaks, remove the connector in Claude and make a fresh link; the
+  maintainer can also rotate the server key, which invalidates every link at
+  once.
+- **Who sees your Nalanda link:** the campuskit Worker (transiently) and
+  Anthropic (Claude calls the Worker through Anthropic's cloud). Same as
+  before, Google sees it if you use the calendar subscribe button.
+- **What the tools can do:** read your feed, read the public AUGSD timetable
+  extract, and hand back links (PYQ library, Google Calendar add-event). They
+  cannot write anywhere, send mail, or act on their own - Claude only calls
+  them when you ask, and asks your permission per tool unless you choose
+  "always allow".
+- **BITS ID (optional):** if you enroll with it, it travels inside the same
+  encrypted URL and is used only for exam-seating lookups.
+- To remove everything: remove the connector in Claude and clear the site's
+  data in your browser. Nothing remains on the server, because nothing is
+  stored.

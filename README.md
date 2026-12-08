@@ -20,6 +20,12 @@ Calendar (one bookmark click while you are signed in to Nalanda),
 StudyDeck evals import as a calendar file, and AUGSD timetable/seating
 PDFs are searched on your own machine.
 
+Optional: the **Connect your Claude** card adds campuskit to your own
+Claude (free plan, web + phone) as a custom connector, so you can ask
+Claude "what's due this week" and it reads your live Nalanda feed. It
+uses one small stateless Cloudflare Worker (`worker/`) that stores
+nothing - see [PRIVACY.md](PRIVACY.md).
+
 Honest limits: browsers do not let a page read Nalanda, StudyDeck or
 AUGSD across sites on its own, so the page uses two small bookmarklets
 as the bridge - you click one while on the site, already signed in.
@@ -101,6 +107,7 @@ Docs: [docs/setup-nalanda.md](docs/setup-nalanda.md),
 | Connector | Status |
 | --- | --- |
 | campuskit web | Browser-only version (`docs/`, GitHub Pages). Logic tested against the same StudyDeck/Nalanda fixtures as the plugin plus a simulated Moodle export page; the bookmarklets are not yet click-tested on the live sites |
+| campuskit connector (`worker/`) | MCP server on Cloudflare Workers free tier; friends add it as a custom connector in their own Claude (free plan). Tools tested locally over the MCP protocol with `wrangler dev`; not yet tested end-to-end from a free claude.ai account. AUGSD timetable extract is live (439 courses, December 2026 PDF) |
 | First-run onboarding | Automatic: opens a browser window, you sign in once with your BITS Google account, it captures Nalanda + StudyDeck itself (manual paste fallback kept). Uses Playwright - setup installs it for you |
 | AUGSD timetable PDF | Live-tested: real PDF downloaded and parsed (December 2026) |
 | AUGSD exam seating | Connector ready (PDF + your BITS ID in, room/seat out); seating PDFs are only published in exam season, so tested on fixtures |

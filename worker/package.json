@@ -1,0 +1,22 @@
+{
+  "name": "campuskit-connector",
+  "version": "0.1.0",
+  "description": "",
+  "main": "src/index.js",
+  "scripts": {
+    "test": "node --test test/local.test.mjs",
+    "deploy": "wrangler deploy"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@modelcontextprotocol/server": "^2.4.0",
+    "zod": "^4.6.7"
+  },
+  "type": "module",
+  "private": "true",
+  "devDependencies": {
+    "wrangler": "^4.171.1"
+  }
+}
