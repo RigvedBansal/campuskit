@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- One-time BITS login on the web page: encrypted device-only vault
+  (AES-GCM, non-extractable key in IndexedDB), a "fill BITS login"
+  bookmarklet that completes Google sign-in for Nalanda / ERP / StudyDeck,
+  and a "send this page" bookmarklet that captures any signed-in
+  Nalanda/ERP/StudyDeck page (text + PDF/resource links) into local
+  storage, where the Claude prompt builder can include it. No server ever
+  sees the password or the captures.
+
 - campuskit connector (`worker/`): a stateless MCP server on Cloudflare
   Workers free tier. Friends add it as a custom connector in their own
   Claude (free plan, web + phone) and ask for deadlines, timetable/exam

@@ -71,3 +71,22 @@ a small Cloudflare Worker (`worker/` in this repo) that lets your own Claude
 - To remove everything: remove the connector in Claude and clear the site's
   data in your browser. Nothing remains on the server, because nothing is
   stored.
+
+## BITS login vault and sign-in helper (web)
+
+- **Optional.** The web page works without it; it only exists so you do not
+  have to retype your BITS password on Google's sign-in screens.
+- **Where it lives:** only in your browser. The password is encrypted with
+  AES-GCM; the key is generated on your device and stored in IndexedDB as
+  non-extractable, so it cannot be exported even by the page itself. The
+  encrypted blob sits in localStorage. Nothing is transmitted: the sign-in
+  helper bookmark hands the password directly from a campuskit window on
+  your machine into the Google sign-in form you are looking at, over
+  `postMessage`, targeted only at `accounts.google.com`.
+- **What it cannot protect against:** anyone with access to your unlocked
+  device and browser profile. "Forget login" on the page deletes it.
+- **Page captures ("send this page"):** snapshots you grab from Nalanda,
+  ERP or StudyDeck stay in localStorage on your device and are only ever
+  read into a Claude prompt when you press copy/send yourself. The
+  connector server never sees them; it cannot read behind-login data at
+  all.

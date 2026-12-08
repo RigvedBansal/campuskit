@@ -128,7 +128,7 @@
 <header class="hero">
   <div class="meta"><span>campuskit web</span><span class="ver">v0.5.0</span><span>unofficial, student-made</span></div>
   <h1>Your BITS deadlines, on your calendar.</h1>
-  <p class="lede">campuskit runs entirely in your browser. No install, no terminal, no Claude Code. It never asks for your BITS password.</p>
+  <p class="lede">campuskit runs entirely in your browser. No install, no terminal, no Claude Code. Save your BITS login once - encrypted, on this device only - and it fills Nalanda, ERP and StudyDeck sign-ins for you.</p>
   <div class="week" aria-hidden="true">
     <div class="col">
       <div class="slot amber h2" style="--i:0">CHEM F214 compre</div>
@@ -152,6 +152,7 @@
     </div>
   </div>
   <nav class="toc" aria-label="Sections">
+    <a href="#vault">BITS login vault</a>
     <a href="#nalanda">1 Nalanda sync</a>
     <a href="#claude-connector">2 Claude connector</a>
     <a href="#studydeck">3 StudyDeck evals</a>
@@ -164,6 +165,37 @@
 <div class="panel info lead">
   <b>How this works, honestly:</b> a web page is not allowed to read Nalanda, StudyDeck or AUGSD on its own, because browsers block pages from reading other sites. So this page uses two tiny <b>bookmarklets</b> (bookmarks that run a small script) as the bridge: you click one while you are on Nalanda or StudyDeck, already signed in, and it hands the result back here. Everything is processed on your own machine - except the optional Claude connector in step 2, which uses a small server that stores nothing (details in that section and in PRIVACY.md).
 </div>
+
+<!-- ============ BITS LOGIN VAULT + SIGN-IN HELPER ============ -->
+<section class="sheet" id="vault">
+  <h2>One-time BITS login (vault + sign-in helper)</h2>
+  <p class="why">Type your BITS email and password <b>exactly once</b>. They are encrypted on this device with a key that never leaves this browser - nothing is sent to any server, not even the campuskit one. Then, whenever Nalanda, ERP or StudyDeck sends you to Google's sign-in screen, one bookmark click fills it in. Your phone's 2FA tap is still yours to do.</p>
+  <div id="vaultBox"></div>
+  <ol class="steps">
+    <li>Drag this button to your bookmarks bar:
+      <div style="margin:10px 0"><a class="bm" id="bmFill" href="#">campuskit: fill BITS login</a></div>
+    </li>
+    <li>Whenever a BITS site (Nalanda, ERP, StudyDeck) lands you on the Google sign-in page, click the bookmark. It fills your email and password and clicks Next for you. Approve the sign-in on your phone if Google asks.</li>
+  </ol>
+  <details>
+    <summary>Is this safe?</summary>
+    <p>The password lives only in this browser's storage, encrypted with AES-GCM; the key is stored in the browser as non-extractable, so even this page cannot export it. Bookmarks only contain code, never your password. It never crosses the network: the bookmark opens a small campuskit window on your own machine that hands the password straight into the Google form you are looking at. If you share this browser profile with someone, or lose the laptop while signed in, treat the vault as exposed - press <b>Forget login</b> here first.</p>
+  </details>
+</section>
+
+<!-- ============ SEND A PAGE HERE ============ -->
+<section class="sheet" id="grab">
+  <h2>Send any Nalanda / ERP / StudyDeck page here</h2>
+  <p class="why">Announcements, course resources, marks pages - anything you can see signed in, this bookmark sends to this page, on your machine only. It becomes material for your Claude prompts below.</p>
+  <ol class="steps">
+    <li>Drag this button to your bookmarks bar:
+      <div style="margin:10px 0"><a class="bm" id="bmGrab" href="#">campuskit: send this page</a></div>
+    </li>
+    <li>Open the page you want (Nalanda announcements, an ERP marks page, a StudyDeck course), then click the bookmark. A campuskit window opens with the page's text and PDF/resource links captured.</li>
+  </ol>
+  <div id="grabsBox"></div>
+  <div class="panel info" style="font-size:14.5px"><b>What this cannot do:</b> it captures the page you are looking at, once. It is not a live sync, and your Claude connector (step 2) cannot see behind-login data - only what you send into a chat through step 5. Full "Claude reads Nalanda and ERP on its own" needs a signed-in server holding your password, which this project will not run.</div>
+</section>
 
 <!-- ============ NALANDA ============ -->
 <section class="sheet" id="nalanda">
@@ -291,7 +323,7 @@
 <section class="sheet" id="limits">
   <h2>What this page cannot do</h2>
   <ul class="limits">
-    <li><b>It cannot sign in to Nalanda or StudyDeck for you.</b> You sign in on those sites yourself, on Google's own login screens. This page never sees your password, and the bookmarklets only read the page you click them on.</li>
+    <li><b>Sign-in is yours, with help.</b> If you use the vault, your BITS password stays encrypted on this device and the helper bookmark only fills Google's own sign-in form - Google's 2FA prompts on your phone still need you. No campuskit server ever sees the password, which is also why nothing here can sync Nalanda, ERP or StudyDeck in the background: without a server holding your login, only a bookmark click while you are signed in can move data.</li>
     <li><b>StudyDeck is a snapshot, not a live sync.</b> Nalanda syncs forever through Google; StudyDeck needs a re-import when evals change.</li>
     <li><b>Your Nalanda feed URL is a secret.</b> Anyone with it can read your Nalanda calendar. Keep it to yourself. If it leaks, regenerate it on Nalanda's export page (the old one dies).</li>
     <li><b>Without the connector, Claude is a hand-off, not a live connection.</b> Step 5 only prefills a chat in your own claude.ai; you press send. The step 2 connector is the live one, but even there Claude only answers when you ask - it never messages you first, and free accounts get no reminders or scheduled tasks.</li>
@@ -305,6 +337,8 @@
   <div class="sub-row">
     <button class="btn secondary" id="copyBm1">Copy Nalanda bookmarklet code</button>
     <button class="btn secondary" id="copyBm2">Copy StudyDeck bookmarklet code</button>
+    <button class="btn secondary" id="copyBm3">Copy sign-in helper code</button>
+    <button class="btn secondary" id="copyBm4">Copy send-page bookmark code</button>
   </div>
 </section>
 
@@ -323,6 +357,21 @@ var CK_API = "https://campuskit.rigvedkbansal.workers.dev"; /* campuskit connect
 var BM_NALANDA = "javascript:(function(){var CK='" + CK_BASE + "';if(location.hostname!=='nalanda.bits-pilani.ac.in'){location.href='https://nalanda.bits-pilani.ac.in/calendar/export.php';return;}var m=document.documentElement.innerHTML.match(/https:\\/\\/[^\\s\"'<>\\\\]+\\/calendar\\/export_execute\\.php[^\\s\"'<>\\\\]*/);if(m){window.open(CK+'#feed='+encodeURIComponent(m[0].replace(/&amp;/g,'&')),'_blank');return;}if(location.pathname.indexOf('/calendar/export.php')===-1){location.href='https://nalanda.bits-pilani.ac.in/calendar/export.php';return;}var r=document.querySelector('input[name=\"events[exportevents]\"][value=\"all\"]');if(r)r.checked=true;var pr=document.querySelector('input[name=\"period[timeperiod]\"][value=\"recentupcoming\"]');if(pr)pr.checked=true;var b=document.querySelector('input[name=\"generateurl\"]')||Array.prototype.find.call(document.querySelectorAll('input[type=submit],button'),function(x){return /calendar url/i.test(x.value||x.textContent||'');});if(b){b.click();}else{alert('campuskit: press the Get calendar URL button yourself, then click this bookmark again.');}})()";
 
 var BM_SD = "javascript:(async function(){var CK='" + CK_BASE + "';if(location.hostname!=='studydeck.bits-sutechteam.org'){location.href='https://studydeck.bits-sutechteam.org/';return;}function odb(){return new Promise(function(res,rej){var q=indexedDB.open('firebaseLocalStorageDb');q.onsuccess=function(){res(q.result)};q.onerror=function(){rej(q.error)};q.onblocked=function(){rej(new Error('blocked'))};});}var tok=null;try{var db=await odb();if(Array.prototype.indexOf.call(db.objectStoreNames,'firebaseLocalStorage')>=0){var rows=await new Promise(function(res,rej){var g=db.transaction('firebaseLocalStorage','readonly').objectStore('firebaseLocalStorage').getAll();g.onsuccess=function(){res(g.result)};g.onerror=function(){rej(g.error)};});for(var i=0;i<(rows||[]).length;i++){var v=rows[i];v=(v&&v.value!==undefined)?v.value:v;if(v&&v.stsTokenManager&&v.stsTokenManager.idToken){tok=v.stsTokenManager.idToken;break;}}}}catch(e){}if(!tok){alert('campuskit: no StudyDeck sign-in found in this browser. Sign in on StudyDeck, wait for the page to load, then click this bookmark again.');return;}try{var resp=await fetch('/back/user/upcoming_evals',{headers:{Authorization:'Bearer '+tok}});if(!resp.ok){throw new Error('HTTP '+resp.status);}var data=await resp.json();window.open(CK+'#sd='+encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(data))))),'_blank');}catch(e){alert('campuskit: could not read StudyDeck evals ('+e.message+'). Refresh StudyDeck so your sign-in renews, then click the bookmark again.');}})()";
+
+var BM_FILL = "javascript:(function(){if(location.hostname!=='accounts.google.com'){alert('campuskit: click this while you are on the Google sign-in page (the one Nalanda, ERP or StudyDeck sends you to).');return;}window.open('" + CK_BASE + "#bridge=login','ckbridge','width=430,height=560');window.addEventListener('message',function h(e){if(e.origin!=='https://rigvedbansal.github.io')return;var d=e.data||{};if(d.ck!=='creds')return;window.removeEventListener('message',h);function setVal(el,v){var s=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set;s.call(el,v);el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));}var tries=0;var iv=setInterval(function(){tries++;var pw=document.querySelector('input[type=password]');var em=document.querySelector('input[type=email]');if(pw&&pw.offsetParent!==null){setVal(pw,d.pass);var n=document.querySelector('#passwordNext button')||document.querySelector('#passwordNext');if(n)n.click();clearInterval(iv);}else if(em){setVal(em,d.email);var n2=document.querySelector('#identifierNext button')||document.querySelector('#identifierNext');if(n2)n2.click();}if(tries>40)clearInterval(iv);},400);});})()";
+
+var BM_GRAB = "javascript:(function(){var okHosts=['nalanda.bits-pilani.ac.in','apps.bits-pilani.ac.in','studydeck.bits-sutechteam.org'];if(okHosts.indexOf(location.hostname)===-1){alert('campuskit: click this on a Nalanda, ERP or StudyDeck page you are signed into.');return;}var main=document.querySelector('#region-main')||document.querySelector('main')||document.body;var text=(main.innerText||'').replace(/\\n{3,}/g,'\\n\\n').slice(0,20000);var links=[];var as=document.querySelectorAll('a[href]');for(var i=0;i<as.length&&links.length<80;i++){var t=(as[i].innerText||'').trim().slice(0,120);var u=as[i].href;if(t&&/\\.pdf|mod\\/|resource|folder|assign|forum|grade|attendance/i.test(u))links.push({t:t,u:u});}window.open('" + CK_BASE + "#grab=1','ckgrab','width=480,height=640');window.addEventListener('message',function h(e){if(e.origin!=='https://rigvedbansal.github.io')return;if((e.data||{}).ck!=='ready')return;window.removeEventListener('message',h);e.source.postMessage({ck:'grab',host:location.hostname,url:location.href,title:document.title,text:text,links:links},'https://rigvedbansal.github.io');});})()";
+
+document.getElementById('bmFill').href = BM_FILL;
+document.getElementById('bmGrab').href = BM_GRAB;
+['bmFill','bmGrab'].forEach(function(id){
+  document.getElementById(id).addEventListener('click',function(e){
+    e.preventDefault();
+    alert('Do not click me here. Drag me up to your bookmarks bar, then click me while you are on the page it is for.');
+  });
+});
+$('copyBm3').addEventListener('click',function(){copyText(BM_FILL,this);});
+$('copyBm4').addEventListener('click',function(){copyText(BM_GRAB,this);});
 
 document.getElementById('bmNalanda').href = BM_NALANDA;
 document.getElementById('bmStudydeck').href = BM_SD;
@@ -343,6 +392,149 @@ function copyText(t,btn){
 $('copyBm1').addEventListener('click',function(){copyText(BM_NALANDA,this);});
 $('copyBm2').addEventListener('click',function(){copyText(BM_SD,this);});
 $('copyFeed').addEventListener('click',function(){copyText(this.dataset.feed||'',this);});
+
+/* ---------- BITS login vault (device-only, AES-GCM, key non-extractable in IndexedDB) ---------- */
+var VAULT_LS='ck_vault', VAULT_DB='ck_vault_db', VAULT_STORE='keys';
+function idbOpen(){
+  return new Promise(function(res,rej){
+    var q=indexedDB.open(VAULT_DB,1);
+    q.onupgradeneeded=function(){q.result.createObjectStore(VAULT_STORE);};
+    q.onsuccess=function(){res(q.result);};
+    q.onerror=function(){rej(q.error);};
+  });
+}
+async function vaultKey(){
+  var db=await idbOpen();
+  var k=await new Promise(function(res,rej){var g=db.transaction(VAULT_STORE,'readonly').objectStore(VAULT_STORE).get('k');g.onsuccess=function(){res(g.result);};g.onerror=function(){rej(g.error);};});
+  if(k)return k;
+  var nk=await crypto.subtle.generateKey({name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+  await new Promise(function(res,rej){var t=db.transaction(VAULT_STORE,'readwrite');t.objectStore(VAULT_STORE).put(nk,'k');t.oncomplete=function(){res();};t.onerror=function(){rej(t.error);};});
+  return nk;
+}
+async function vaultSave(email,pass){
+  var k=await vaultKey();
+  var iv=crypto.getRandomValues(new Uint8Array(12));
+  var ct=await crypto.subtle.encrypt({name:'AES-GCM',iv:iv},k,new TextEncoder().encode(JSON.stringify({email:email,pass:pass})));
+  var blob=new Uint8Array(12+ct.byteLength);blob.set(iv);blob.set(new Uint8Array(ct),12);
+  var str='';for(var i=0;i<blob.length;i++)str+=String.fromCharCode(blob[i]);
+  localStorage.setItem(VAULT_LS,btoa(str));
+}
+async function vaultRead(){
+  var b64=localStorage.getItem(VAULT_LS);
+  if(!b64)return null;
+  var bin=atob(b64);var blob=new Uint8Array(bin.length);
+  for(var i=0;i<bin.length;i++)blob[i]=bin.charCodeAt(i);
+  var k=await vaultKey();
+  var pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:blob.slice(0,12)},k,blob.slice(12));
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+function vaultForget(){
+  localStorage.removeItem(VAULT_LS);
+  try{var q=indexedDB.deleteDatabase(VAULT_DB);}catch(e){}
+}
+function renderVault(){
+  var box=$('vaultBox');if(!box)return;
+  var has=!!localStorage.getItem(VAULT_LS);
+  box.innerHTML='';
+  if(!has){
+    var wrap=document.createElement('div');
+    var l1=document.createElement('label');l1.innerHTML='<b>Your BITS email</b>';
+    var i1=document.createElement('input');i1.type='email';i1.id='vEmail';i1.placeholder='f20251253@pilani.bits-pilani.ac.in';i1.autocomplete='off';
+    var l2=document.createElement('label');l2.innerHTML='<b>Password</b> <span class="tiny">(encrypted on this device only, never uploaded)</span>';
+    var i2=document.createElement('input');i2.type='password';i2.id='vPass';i2.placeholder='your BITS / Google password';i2.autocomplete='off';
+    var b=document.createElement('button');b.className='btn big';b.textContent='Save login on this device';
+    b.addEventListener('click',async function(){
+      var em=i1.value.trim(),pw=i2.value;
+      if(!/^\S+@\S+$/.test(em)){alert('Enter your full BITS email.');return;}
+      if(!pw){alert('Enter the password.');return;}
+      b.disabled=true;b.textContent='Encrypting...';
+      try{await vaultSave(em,pw);renderVault();}catch(e){b.disabled=false;b.textContent='Save login on this device';alert('Could not save ('+e.message+'). This browser may block storage.');}
+    });
+    wrap.appendChild(l1);wrap.appendChild(i1);wrap.appendChild(l2);wrap.appendChild(i2);wrap.appendChild(b);
+    box.appendChild(wrap);
+  }else{
+    var v=document.createElement('div');v.className='panel ok';
+    vaultRead().then(function(c){
+      v.innerHTML='<b>Login saved on this device</b> for <span class="mono"></span>. Encrypted, never uploaded.';
+      v.querySelector('.mono').textContent=c&&c.email?c.email:'(saved)';
+    });
+    var row=document.createElement('div');row.className='sub-row';row.style.marginTop='10px';
+    var b1=document.createElement('button');b1.className='btn secondary';b1.textContent='Copy email';
+    b1.addEventListener('click',async function(){var c=await vaultRead();if(c)copyText(c.email,b1);});
+    var b2=document.createElement('button');b2.className='btn secondary';b2.textContent='Copy password';
+    b2.addEventListener('click',async function(){var c=await vaultRead();if(c)copyText(c.pass,b2);});
+    var b3=document.createElement('button');b3.className='btn secondary';b3.textContent='Forget login';
+    b3.addEventListener('click',function(){if(confirm('Remove the saved BITS login from this device?')){vaultForget();renderVault();}});
+    row.appendChild(b1);row.appendChild(b2);row.appendChild(b3);
+    v.appendChild(row);box.appendChild(v);
+  }
+}
+
+/* ---------- sign-in bridge window (#bridge=login): hands vault creds to the Google sign-in tab ---------- */
+function bridgeMode(){
+  document.title='campuskit sign-in bridge';
+  document.body.innerHTML='<div style="font-family:sans-serif;max-width:380px;margin:60px auto;padding:0 20px;color:#e8e8ea;background:#0b0d12"><h1 style="font-size:20px">campuskit sign-in bridge</h1><p id="bridgeMsg" style="line-height:1.5">Preparing...</p></div>';
+  document.body.style.background='#0b0d12';
+  var msg=document.getElementById('bridgeMsg');
+  if(!window.opener){msg.textContent='This window does the sign-in handoff. Open it from the campuskit bookmark on the Google sign-in page.';return;}
+  vaultRead().then(function(v){
+    if(!v){msg.textContent='No saved login on this device. Save one in the vault section of the campuskit page first.';return;}
+    try{
+      window.opener.postMessage({ck:'creds',email:v.email,pass:v.pass},'https://accounts.google.com');
+      msg.textContent='Login sent to the Google sign-in tab. You can close this window.';
+      setTimeout(function(){window.close();},2500);
+    }catch(e){msg.textContent='Could not reach the sign-in tab. Close this and click the bookmark again.';}
+  }).catch(function(){msg.textContent='Could not read the vault on this device.';});
+}
+
+/* ---------- page grabs (#grab=1): receive a page snapshot from the send-page bookmark ---------- */
+var GRAB_ORIGINS=['https://nalanda.bits-pilani.ac.in','https://apps.bits-pilani.ac.in','https://studydeck.bits-sutechteam.org'];
+function loadGrabs(){try{return JSON.parse(localStorage.getItem('ck_grabs')||'[]');}catch(e){return[];}}
+function saveGrabs(g){try{localStorage.setItem('ck_grabs',JSON.stringify(g.slice(0,10)));}catch(e){try{localStorage.setItem('ck_grabs',JSON.stringify(g.slice(0,5)));}catch(e2){}}}
+function renderGrabs(){
+  var box=$('grabsBox');if(!box)return;
+  box.innerHTML='';
+  var grabs=loadGrabs();
+  if(!grabs.length){box.innerHTML='<p class="tiny">Nothing captured yet. Signed-in pages you send with the bookmark appear here, newest first.</p>';return;}
+  grabs.forEach(function(g,idx){
+    var d=document.createElement('details');if(idx===0)d.open=true;
+    var sum=document.createElement('summary');
+    sum.textContent=g.title+'  ·  '+g.host+'  ·  '+new Date(g.ts).toLocaleString();
+    d.appendChild(sum);
+    var pre=document.createElement('div');pre.className='result';pre.style.whiteSpace='pre-wrap';
+    pre.textContent=g.text||'(no text captured)';
+    d.appendChild(pre);
+    if(g.links&&g.links.length){
+      var ul=document.createElement('ul');ul.className='steps';
+      g.links.forEach(function(l){
+        var li=document.createElement('li');var a=document.createElement('a');
+        a.href=l.u;a.target='_blank';a.rel='noopener';a.textContent=l.t;
+        li.appendChild(a);ul.appendChild(li);
+      });
+      d.appendChild(ul);
+    }
+    var del=document.createElement('button');del.className='btn secondary';del.textContent='Delete this capture';
+    del.addEventListener('click',function(){var gs=loadGrabs();gs.splice(idx,1);saveGrabs(gs);renderGrabs();refreshClaude();});
+    d.appendChild(del);
+    box.appendChild(d);
+  });
+}
+function grabMode(){
+  if(!window.opener){/* opened directly: just show stored grabs */renderGrabs();return;}
+  try{window.opener.postMessage({ck:'ready'},'*');}catch(e){}
+  window.addEventListener('message',function h(e){
+    if(GRAB_ORIGINS.indexOf(e.origin)===-1)return;
+    var d=e.data||{};
+    if(d.ck!=='grab')return;
+    window.removeEventListener('message',h);
+    var grabs=loadGrabs();
+    grabs.unshift({ts:Date.now(),host:d.host||'',url:d.url||'',title:d.title||'(untitled)',text:String(d.text||'').slice(0,20000),links:Array.isArray(d.links)?d.links.slice(0,80):[]});
+    saveGrabs(grabs);
+    history.replaceState(null,'',location.pathname);
+    renderGrabs();refreshClaude();
+    var el=$('grab');if(el)el.scrollIntoView({behavior:'smooth'});
+  });
+}
 
 /* ---------- Nalanda feed -> Google subscribe ---------- */
 function showFeed(url){
@@ -506,6 +698,8 @@ function handleSdJson(data){
 /* ---------- hash handoff from bookmarklets ---------- */
 function handleHash(){
   var h=location.hash||'';
+  if(h.indexOf('#bridge=login')===0){bridgeMode();return;}
+  if(h.indexOf('#grab=')===0){grabMode();renderGrabs();return;}
   if(h.indexOf('#feed=')===0){
     showFeed(decodeURIComponent(h.slice(6)));
     history.replaceState(null,'',location.pathname);
@@ -523,6 +717,8 @@ function handleHash(){
 }
 window.addEventListener('hashchange',handleHash);
 handleHash();
+renderVault();
+renderGrabs();
 try{
   var saved=localStorage.getItem('ck_feed');
   if(saved&&!location.hash)showFeed(saved);
@@ -629,6 +825,14 @@ function buildClaudePrompt(){
   else if(task==='prep')p.push('Task: make a focused study plan for the exam I name below: what to revise first, a day-by-day schedule up to the exam date, and a short checklist.');
   else if(task==='tt')p.push('Task: help me read the timetable / seating lines below and tell me clearly when and where each thing is.');
   else p.push('Task: answer my question below using the data.');
+  var grabs=loadGrabs();
+  if(grabs.length){
+    var gtxt=grabs.slice(0,3).map(function(g){
+      var ln=(g.links||[]).slice(0,20).map(function(l){return '  - '+l.t+': '+l.u;}).join('\n');
+      return '=== '+g.title+' ('+g.host+', captured '+new Date(g.ts).toLocaleString()+') ===\n'+String(g.text||'').slice(0,2500)+(ln?'\nLinks:\n'+ln:'');
+    }).join('\n\n');
+    p.push('Pages I captured from my BITS sites:\n'+gtxt);
+  }
   if(ckEvents.length)p.push('My upcoming evals (from StudyDeck):\n'+ckEvents.map(fmtEv).join('\n'));
   if(ckTT.length)p.push('Timetable / seating lines from the AUGSD PDF:\n'+ckTT.join('\n'));
   if(extra)p.push('My notes / question:\n'+extra);
@@ -641,7 +845,8 @@ function refreshClaude(){
   }
   var prompt=buildClaudePrompt();
   $('ckPreview').textContent=prompt;
-  $('ckHave').textContent='Included: '+(ckEvents.length?ckEvents.length+' StudyDeck eval(s)':'no StudyDeck evals yet')+'; '+(ckTT.length?ckTT.length+' timetable line(s)':'no timetable lines (search a course in step 3 first if you want them)')+'.';
+  var ng=loadGrabs().length;
+  $('ckHave').textContent='Included: '+(ckEvents.length?ckEvents.length+' StudyDeck eval(s)':'no StudyDeck evals yet')+'; '+(ckTT.length?ckTT.length+' timetable line(s)':'no timetable lines')+'; '+(ng?Math.min(ng,3)+' captured page(s)':'no captured pages')+'.';
   var url='https://claude.ai/new?q='+encodeURIComponent(prompt);
   $('ckOpen').href=url.length<=7500?url:'https://claude.ai/new';
   $('ckOpen').dataset.long=url.length<=7500?'':'1';
