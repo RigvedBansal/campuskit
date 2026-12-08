@@ -1,6 +1,11 @@
 # Nalanda setup
 
-Two ways to get your deadlines. Start with the calendar export; it needs no
+The easy way is automatic: run `/bits-core:setup`. It opens a browser window,
+you sign in once with your BITS Google account, and it captures everything
+below by itself.
+
+If you prefer to do it by hand (or the window method fails), there are two
+ways to get your deadlines. Start with the calendar export; it needs no
 password and covers what most people want.
 
 ## Option A: calendar export (recommended)

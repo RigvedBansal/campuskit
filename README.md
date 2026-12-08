@@ -11,12 +11,17 @@ approved by BITS Pilani, its administration, or any department.** Use at your
 own risk and follow institute rules. See [PRIVACY.md](PRIVACY.md) and
 [SECURITY.md](SECURITY.md).
 
-## Get started in 2 minutes
+## Get started in 3 minutes
 
 You need [Claude Code](https://code.claude.com/docs/en/setup) and Python 3.9+
 (check with `python3 --version` - anything 3.9 or newer works).
 
-Open Claude Code and paste these three lines, one at a time:
+**Step 1 - open Claude Code.** In your terminal (Terminal on a Mac) type
+`claude` and press Enter. The lines below only work *inside* Claude Code,
+at its `>` prompt - they do nothing in a plain terminal window, because only
+Claude understands `/plugin`.
+
+**Step 2 - at the Claude Code prompt, paste these one at a time:**
 
 ```text
 /plugin marketplace add RigvedBansal/campuskit
@@ -24,8 +29,18 @@ Open Claude Code and paste these three lines, one at a time:
 /plugin install bits-study@campuskit
 ```
 
-Then type `/bits-core:setup` and answer its questions. It asks one thing at a
-time, takes about 3 minutes, and never asks for your BITS password.
+Prefer to stay in the plain terminal? These two do the same thing:
+
+```bash
+claude plugin marketplace add RigvedBansal/campuskit
+claude plugin install bits-core@campuskit
+claude plugin install bits-study@campuskit
+```
+
+**Step 3 - type `/bits-core:setup`.** A browser window opens. Sign in there
+once with your BITS Google account, and setup does the rest on its own: it
+grabs your Nalanda deadlines, connects StudyDeck and syncs everything. It
+never sees or asks for your password.
 
 After that just ask things: "what do I have tomorrow", "when is my next
 compre", "get me PYQs for thermo", "check my BITS mail for evals".
@@ -44,11 +59,14 @@ you, or open an
 ## Install (details)
 
 The quick-start above covers it. `bits-study` also needs `pypdf` for PDF
-work: `pip install -r plugins/bits-study/scripts/requirements.txt`.
+work: `pip install -r plugins/bits-study/scripts/requirements.txt`. The
+automatic setup in `/bits-core:setup` uses Playwright to drive a browser
+window - it installs it for you the first time (or manually:
+`python3 -m pip install --user playwright`).
 
 ## Skills
 
-- `/bits-core:setup` - first-time setup, writes `~/.config/campuskit/config.json`
+- `/bits-core:setup` - first-time setup: one BITS Google sign-in, then it connects Nalanda and StudyDeck itself and writes `~/.config/campuskit/config.json`
 - `/bits-core:sync` - sync deadlines, regenerate `deadlines.ics`
 - `/bits-core:today` - what is due today / this week
 - `/bits-core:mail-check` - summarize professor/course mail, spot evals (compre/midsem/quiz) and propose them for your calendar - nothing is added without your yes (needs Gmail connected to Claude; read-only on mail)
@@ -64,10 +82,11 @@ Docs: [docs/setup-nalanda.md](docs/setup-nalanda.md),
 [docs/mess-reminders.md](docs/mess-reminders.md),
 [docs/data-flow.md](docs/data-flow.md), [docs/roadmap.md](docs/roadmap.md).
 
-## Connector status (v0.2.0)
+## Connector status (v0.3.0)
 
 | Connector | Status |
 | --- | --- |
+| First-run onboarding | Automatic: opens a browser window, you sign in once with your BITS Google account, it captures Nalanda + StudyDeck itself (manual paste fallback kept). Uses Playwright - setup installs it for you |
 | AUGSD timetable PDF | Live-tested: real PDF downloaded and parsed (December 2026) |
 | AUGSD exam seating | Connector ready (PDF + your BITS ID in, room/seat out); seating PDFs are only published in exam season, so tested on fixtures |
 | StudyDeck API | Live-tested: token refresh + read endpoints against the real site |
@@ -77,7 +96,7 @@ Docs: [docs/setup-nalanda.md](docs/setup-nalanda.md),
 | BITS mail | Uses your Gmail connector in Claude; propose-and-approve flow, never writes to your mailbox |
 | ERP | Docs + manual import only (APEX session dance is not automatable politely). See [docs/erp.md](docs/erp.md) |
 
-Unit tests (34) run on fake data: `python3 -m unittest discover -s tests` in
+Unit tests run on fake data: `python3 -m unittest discover -s tests` in
 each plugin. Windows is untested (developed on Linux; paths use `~`).
 
 ## Contributing

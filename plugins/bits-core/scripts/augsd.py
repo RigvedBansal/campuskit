@@ -33,7 +33,7 @@ def main() -> int:
 
     st = sub.add_parser("seating", help="look up a student ID in a seating PDF")
     st.add_argument("source", help="seating arrangement PDF path or URL")
-    st.add_argument("student_id")
+    st.add_argument("student_id", nargs="?", help="BITS ID; falls back to the one saved by setup")
 
     args = parser.parse_args()
 
@@ -73,12 +73,21 @@ def main() -> int:
             path = Path(args.source).expanduser()
             if not path.exists():
                 return _die(f"no such file: {path}. Save the seating PDF first, then pass its path.")
+        student_id = args.student_id
+        if not student_id:
+            try:
+                from bitscore import config as cfg_mod
+                student_id = cfg_mod.load_config().get("student_id", "")
+            except Exception:
+                student_id = ""
+            if not student_id:
+                return _die("no student ID given and none saved - pass it after the PDF, or run /bits-core:setup")
         try:
-            rows = augsd.seating_lookup(augsd.pdf_text(path), args.student_id)
+            rows = augsd.seating_lookup(augsd.pdf_text(path), student_id)
         except ValueError as exc:
             return _die(str(exc))
         if not rows:
-            print(f"no rows found for {args.student_id}")
+            print(f"no rows found for {student_id}")
             return 1
         for row in rows:
             print(row)

@@ -5,7 +5,7 @@
   },
   "metadata": {
     "description": "Claude Code plugins for BITS Pilani students: Nalanda deadlines, calendar export, daily rundown and study tools. Unofficial and student-made.",
-    "version": "0.2.0",
+    "version": "0.3.0",
     "pluginRoot": "./plugins"
   },
   "plugins": [
